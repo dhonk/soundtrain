@@ -36,8 +36,10 @@ Instructions for all AI agents in this repo, orchestrator included.
 ## Layout
 
 ```
-app/              frontend
-api/              backend
+app/src/          frontend code
+app/tests/        frontend tests
+api/app/          backend code
+api/tests/        backend tests
 docs/PLAN.md      tasks + status (orchestrator only)
 docs/decisions/   ADRs
 .claude/agents/   project subagents
