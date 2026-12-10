@@ -25,7 +25,7 @@ export function ledgerLines(midi: Midi): number[] {
 
 // SVG geometry (px), shared by the renderer and the editor.
 export const STEP_PX = 6 // half a line gap
-export const NOTE_GAP = 48
+const NOTE_GAP = 48
 const FIRST_NOTE_X = 96
 const BOTTOM_LINE_Y = 110
 

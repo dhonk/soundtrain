@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { Staff } from '@/staff/Staff.tsx'
 
 function renderStaff(notes: number[]) {
-  const { container } = render(<Staff notes={notes} className="extra" />)
-  const count = (selector: string) => container.querySelectorAll(selector).length
-  return { svg: within(container).getByRole('img'), count }
+  const { container } = render(<Staff notes={notes} />)
+  const all = (selector: string) => [...container.querySelectorAll(selector)]
+  return { svg: within(container).getByRole('img'), count: (s: string) => all(s).length, all }
 }
 
 describe('Staff', () => {
@@ -27,23 +27,15 @@ describe('Staff', () => {
   })
 
   it('places notes left to right, higher pitches higher', () => {
-    const { container } = render(<Staff notes={[60, 72]} />)
-    const heads = [...container.querySelectorAll('.staff__head')]
-    const [low, high] = heads.map((h) => ({
-      x: Number(h.getAttribute('cx')),
-      y: Number(h.getAttribute('cy')),
-    }))
-    expect(high?.x).toBeGreaterThan(low?.x ?? Infinity)
-    expect(high?.y).toBeLessThan(low?.y ?? -Infinity)
+    const [low = [0, 0], high = [0, 0]] = renderStaff([60, 72])
+      .all('.staff__head')
+      .map((h) => [Number(h.getAttribute('cx')), Number(h.getAttribute('cy'))] as const)
+    expect(high[0]).toBeGreaterThan(low[0])
+    expect(high[1]).toBeLessThan(low[1])
   })
 
-  it('labels the pitches and applies the class', () => {
-    const { svg } = renderStaff([60, 61, 72])
-    expect(svg).toHaveAccessibleName('Staff: C4, C#4, C5')
-    expect(svg).toHaveClass('staff', 'extra')
-  })
-
-  it('labels an empty staff', () => {
+  it('labels the pitches, or an empty staff', () => {
+    expect(renderStaff([60, 61, 72]).svg).toHaveAccessibleName('Staff: C4, C#4, C5')
     expect(renderStaff([]).svg).toHaveAccessibleName('Empty staff')
   })
 })

@@ -1,7 +1,6 @@
 .staff {
   display: block;
   width: 100%;
-  height: auto;
   color: var(--color-text);
 }
 
@@ -12,10 +11,6 @@
   shape-rendering: crispEdges;
 }
 
-.staff__ledger {
-  stroke-width: 1.6;
-}
-
 .staff__head {
   fill: currentcolor;
 }
@@ -23,7 +18,7 @@
 .staff__sharp,
 .staff__clef {
   fill: currentcolor;
-  font-family: 'Noto Music', 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', serif;
+  font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Music', serif;
   user-select: none;
 }
 
