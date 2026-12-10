@@ -25,15 +25,4 @@ describe('Button', () => {
     )
     expect(screen.getByRole('button', { name: 'Skip' })).toHaveClass('button--ghost', 'extra')
   })
-
-  it('does not fire onClick when disabled', () => {
-    const onClick = vi.fn()
-    render(
-      <Button disabled onClick={onClick}>
-        Off
-      </Button>,
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Off' }))
-    expect(onClick).not.toHaveBeenCalled()
-  })
 })

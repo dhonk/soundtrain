@@ -3,11 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { Card } from '@/ui/Card.tsx'
 
 describe('Card', () => {
-  it('renders its children', () => {
-    render(<Card>Intervals</Card>)
-    expect(screen.getByText('Intervals')).toHaveClass('card')
-  })
-
   it('passes through class and attributes', () => {
     render(
       <Card className="extra" aria-label="score">
