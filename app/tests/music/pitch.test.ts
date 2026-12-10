@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PITCH, MIN_PITCH, midiToHz, pitchClass, pitchName } from '../../src/music/pitch.ts'
+import { MAX_PITCH, MIN_PITCH, midiToHz, pitchClass, pitchName } from '@/music/pitch.ts'
 
 // Full piano range, A0..C8.
 const PIANO = Array.from({ length: 108 - 21 + 1 }, (_, i) => 21 + i)
