@@ -1,0 +1,31 @@
+.staff {
+  display: block;
+  width: 100%;
+  color: var(--color-text);
+}
+
+.staff__line,
+.staff__ledger {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.2;
+  shape-rendering: crispEdges;
+}
+
+.staff__head {
+  fill: currentcolor;
+}
+
+.staff__sharp,
+.staff__clef {
+  fill: currentcolor;
+  font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Music', serif;
+  user-select: none;
+}
+
+.staff__sharp {
+  font-size: 24px;
+}
+
+.staff__clef {
+  font-size: 86px;
+}

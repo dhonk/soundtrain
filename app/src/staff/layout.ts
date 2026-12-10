@@ -3,7 +3,7 @@ import { NOTES, pitchClass, type Midi } from '@/music/pitch.ts'
 // Diatonic letter index (C=0..B=6) per pitch class; a sharp sits on its natural's step.
 const LETTER = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6] as const
 const E4_STEP = 5 * 7 + 2
-const TOP_LINE = 8
+export const TOP_LINE = 8
 
 /** Diatonic steps above E4 (treble bottom line = 0). */
 export function staffStep(midi: Midi): number {
@@ -21,4 +21,20 @@ export function ledgerLines(midi: Midi): number[] {
   for (let s = -2; s >= step; s -= 2) lines.push(s)
   for (let s = TOP_LINE + 2; s <= step; s += 2) lines.push(s)
   return lines
+}
+
+// SVG geometry (px), shared by the renderer and the editor.
+export const STEP_PX = 6 // half a line gap
+const NOTE_GAP = 48
+const FIRST_NOTE_X = 96
+const BOTTOM_LINE_Y = 110
+
+/** Centre x of the note at `index`. */
+export function noteX(index: number): number {
+  return FIRST_NOTE_X + index * NOTE_GAP
+}
+
+/** Centre y of a staff step. */
+export function stepY(step: number): number {
+  return BOTTOM_LINE_Y - step * STEP_PX
 }
