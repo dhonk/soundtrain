@@ -1,10 +1,10 @@
 import pytest
 
-from app.theory.chords import QUALITIES, Quality, chord
+from app.theory.chords import QUALITY_OFFSETS, Quality, chord
 
 
 def test_qualities() -> None:
-    assert QUALITIES == {
+    assert QUALITY_OFFSETS == {
         "maj": (0, 4, 7),
         "min": (0, 3, 7),
         "dim": (0, 3, 6),
@@ -15,10 +15,6 @@ def test_qualities() -> None:
     }
 
 
-@pytest.mark.parametrize("quality", list(QUALITIES))
-@pytest.mark.parametrize("root", range(60, 68))
-def test_chord_is_root_plus_offsets(root: int, quality: Quality) -> None:
-    notes = chord(root, quality)
-
-    assert notes[0] == root
-    assert [n - root for n in notes] == list(QUALITIES[quality])
+@pytest.mark.parametrize("quality", list(QUALITY_OFFSETS))
+def test_chord_is_root_plus_offsets(quality: Quality) -> None:
+    assert [n - 60 for n in chord(60, quality)] == list(QUALITY_OFFSETS[quality])

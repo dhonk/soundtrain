@@ -2,8 +2,7 @@ from typing import Literal
 
 type Quality = Literal["maj", "min", "dim", "aug", "maj7", "7", "m7"]
 
-# Semitone offsets from the root.
-QUALITIES: dict[Quality, tuple[int, ...]] = {
+QUALITY_OFFSETS: dict[Quality, tuple[int, ...]] = {
     "maj": (0, 4, 7),
     "min": (0, 3, 7),
     "dim": (0, 3, 6),
@@ -15,4 +14,4 @@ QUALITIES: dict[Quality, tuple[int, ...]] = {
 
 
 def chord(root: int, quality: Quality) -> list[int]:
-    return [root + offset for offset in QUALITIES[quality]]
+    return [root + offset for offset in QUALITY_OFFSETS[quality]]
