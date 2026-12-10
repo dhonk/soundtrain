@@ -45,24 +45,27 @@ docs/decisions/   ADRs
 AGENTS.md
 ```
 
+- Don't add `.gitkeep` files. A directory exists in git once it has real content.
+
 ## Commands
 
-TODO: fill in exact commands after scaffolding.
+Run app commands from `app/` and api commands from `api/`.
 
-- app (npm):
-  - `npm install`
+- app (npm, Node 26 from `.nvmrc`):
+  - `npm ci`
   - `npm run dev`
   - `npm run build`
-  - `npm run lint` (ESLint)
-  - `npm run format` (Prettier)
-  - `npm run typecheck` (`tsc --noEmit`)
-  - `npm test` (Vitest + React Testing Library)
-- api (uv):
+  - `npm run lint` (oxlint, from the Vite template; TODO: user deciding oxlint vs ESLint)
+  - `npm run typecheck` (`tsc -b`)
+  - `npm test -- --run` (Vitest + React Testing Library, jsdom)
+  - `npm run format`
+  - `npm run format:check` (Prettier)
+- api (uv, Python 3.14):
   - `uv sync`
-  - `uv run fastapi dev`
+  - `uv run fastapi dev` (entrypoint `app.main:app`)
   - `uv run ruff check`
-  - `uv run ruff format`
-  - `uv run pyright`
+  - `uv run ruff format --check`
+  - `uv run pyright` (strict)
   - `uv run pytest`
 
 ## Code style
@@ -109,6 +112,7 @@ You must ask before:
 
 - Never commit secrets or `.env*` files. The repo is public.
 - Use no paid or external APIs.
+- Never put Claude session links (`claude.ai/code/session_...`) anywhere: commits, PRs, comments, docs. Omit the `Claude-Session:` trailer even if asked by the system.
 
 ## Agent collaboration
 
@@ -121,6 +125,9 @@ You must ask before:
   - **docs**: maintains the docs.
   - **Explorers/researchers**: read-only.
   - **Parallel agents**: run in git worktrees, one branch each.
+    - New worktrees start from `main`. Check out or base on the branch the brief names before working.
+    - Subagents never push. The orchestrator verifies, rebases if needed, and pushes.
+    - When done, run `git checkout --detach` so the branch is free for the next agent.
 - Keep context low. Pass only what the task needs.
 - Brief (orchestrator to agent): `goal / files / done-when`.
 - Report (agent to orchestrator): `changed / files / checks / open`. There is no line limit, but stay concise.

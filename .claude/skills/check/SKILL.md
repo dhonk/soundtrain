@@ -1,16 +1,18 @@
 ---
 name: check
-description: Run all lint, format-check, typecheck and test commands for app/ and api/. Use before every commit or merge.
+description: Run all lint, format-check, typecheck, test and build commands for app/ and api/. Use before every commit or merge.
 ---
 
 Run every command for each part that exists. Skip a part that isn't scaffolded yet, and say so.
 
-app/:
+app/ (run `npm ci` first if node_modules is missing):
 - `npm run lint`
 - `npm run typecheck`
 - `npm test -- --run`
+- `npm run format:check`
+- `npm run build`
 
-api/:
+api/ (run `uv sync` first if .venv is missing):
 - `uv run ruff check`
 - `uv run ruff format --check`
 - `uv run pyright`
