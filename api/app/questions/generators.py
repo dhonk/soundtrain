@@ -8,8 +8,6 @@ from app.theory.pitch import C_MAJOR, MAX_PITCH, MIN_PITCH
 
 type Category = Literal["interval", "harmony", "chord", "melody"]
 
-CHORD_ROOT_MAX = 67
-
 
 @dataclass(frozen=True)
 class Generated:
@@ -20,24 +18,20 @@ class Generated:
     solution: list[int] | str
 
 
-def _pitch(rng: Random, low: int = MIN_PITCH) -> int:
-    return rng.randint(low, MAX_PITCH)
-
-
 def interval(rng: Random) -> Generated:
-    a, b = _pitch(rng), _pitch(rng)
+    a, b = rng.randint(MIN_PITCH, MAX_PITCH), rng.randint(MIN_PITCH, MAX_PITCH)
     return Generated(play=[[a], [b]], shown=[a], choices=[], answer_length=1, solution=[b])
 
 
 def harmony(rng: Random) -> Generated:
-    a = _pitch(rng)
-    b = _pitch(rng, low=a)
+    a = rng.randint(MIN_PITCH, MAX_PITCH)
+    b = rng.randint(a, MAX_PITCH)
     return Generated(play=[[a, b]], shown=[a], choices=[], answer_length=1, solution=[b])
 
 
 def chord_question(rng: Random) -> Generated:
     quality = rng.choice(list(QUALITY_OFFSETS))
-    notes = chord(rng.randint(MIN_PITCH, CHORD_ROOT_MAX), quality)
+    notes = chord(rng.randint(MIN_PITCH, 67), quality)
     return Generated(
         play=[notes], shown=[], choices=list(QUALITY_OFFSETS), answer_length=0, solution=quality
     )

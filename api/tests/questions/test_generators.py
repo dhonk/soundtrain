@@ -5,7 +5,6 @@ from typing import get_args
 from app.questions.generators import (
     GENERATORS,
     Category,
-    Generated,
     chord_question,
     harmony,
     interval,
@@ -16,7 +15,7 @@ from app.theory.pitch import C_MAJOR, MAX_PITCH, MIN_PITCH
 
 
 def _rngs() -> Iterator[random.Random]:
-    return (random.Random(seed) for seed in range(200))  # noqa: S311 - not crypto
+    return (random.Random(seed) for seed in range(200))  # noqa: S311
 
 
 def _in_range(notes: list[int]) -> bool:
@@ -64,5 +63,4 @@ def test_melody() -> None:
 def test_map_covers_every_category_and_varies() -> None:
     assert set(GENERATORS) == set(get_args(Category.__value__))
     for gen in GENERATORS.values():
-        assert isinstance(gen(next(_rngs())), Generated)
         assert len({str(gen(rng).play) for rng in _rngs()}) > 1
