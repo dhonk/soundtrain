@@ -19,4 +19,6 @@ Vite + React + TypeScript frontend.
 - `src/exercises/`: exercise logic (interval and chord-quality quizzes).
 - `src/components/`: shared React UI components.
 
+- Import src code via the `@/` alias (`@/x` = `src/x`); same-folder `./x` is fine.
+
 Folders are created when they get their first real file.

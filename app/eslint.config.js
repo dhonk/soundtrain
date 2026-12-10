@@ -30,6 +30,15 @@ export default defineConfig([
     },
   },
   {
+    files: ['{tests,e2e}/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ regex: '^(\\.\\./)+src(/|$)', message: 'Import src code via @/.' }] },
+      ],
+    },
+  },
+  {
     files: ['*.{js,ts}'],
     languageOptions: {
       globals: globals.node,

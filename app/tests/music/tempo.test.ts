@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUIZ_BPM, quarterNoteSeconds } from '../../src/music/tempo.ts'
+import { QUIZ_BPM, quarterNoteSeconds } from '@/music/tempo.ts'
 
 describe('quarterNoteSeconds', () => {
   it('returns 60 / bpm', () => {
