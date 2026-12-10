@@ -46,3 +46,13 @@ jobs:
             fi
           done
           exit $fail
+
+  file-length:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Files at most 500 lines (lockfiles excluded)
+        run: |
+          long=$(git ls-files ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/uv.lock' \
+            | xargs wc -l | awk '$2 != "total" && $1 > 500')
+          [ -z "$long" ] || { echo "::error::Files over 500 lines:"; echo "$long"; exit 1; }

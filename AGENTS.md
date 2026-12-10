@@ -33,7 +33,8 @@ Instructions for all AI agents in this repo, orchestrator included.
   - Add no extra frameworks without justification and user approval.
 - `api/`: Python 3.14 + FastAPI, kept minimal.
   - Users, sessions, questions and scores in SQLite via SQLModel.
-- Deployment: one Docker image. FastAPI serves the built app and `/api`. SQLite lives on a volume.
+- Deployment: two images. nginx serves the built app and proxies `/api` to the FastAPI image.
+  SQLite lives on a volume.
   Config comes from env vars injected at runtime, with no `.env` files. Dev runs natively.
 - Node: the latest active LTS. Pin the exact version at scaffold time in `.nvmrc` and in `engines` in package.json.
 
@@ -81,6 +82,7 @@ Run app commands from `app/` and api commands from `api/`.
 - Python: pyright strict. Add full type hints, private functions included.
 - Small, readable functions.
 - Max line length 100 chars (Prettier + ESLint `max-len` in app, ruff in api).
+- Max file length 500 lines unless strictly necessary (lockfiles exempt). Enforced by CI.
 - Comments: one line max, except a docstring/JSDoc explaining a function.
   If code needs a comment to justify it, rewrite the code.
 - Let the directory structure explain the code: one concern per file, grouped by feature.

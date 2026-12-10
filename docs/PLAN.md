@@ -86,15 +86,19 @@ app/src/styles/      tokens.css, global.css
 
 ## Phase 7: containers
 
-| #   | Step                                                                  | Branch             | Status |
-|-----|-----------------------------------------------------------------------|--------------------|--------|
-| 7.1 | Multi-stage Dockerfile (node build → python 3.14 slim + uv, non-root) | `build/dockerfile` | todo   |
-| 7.2 | `compose.yaml`: one service, SQLite volume, env passthrough           | `build/compose`    | todo   |
-| 7.3 | CI: build the image on each PR (no publish)                           | `ci/docker-build`  | todo   |
+nginx serves `app/dist` and proxies `/api` to the api container; FastAPI serves only `/api`.
+
+| #   | Step                                                                        | Branch              | Status |
+|-----|-----------------------------------------------------------------------------|---------------------|--------|
+| 7.0 | api: remove static serving (settings `static_dir`, mount, 404 SPA fallback) | `refactor/api-only` | todo   |
+| 7.1 | `api/Dockerfile`: python 3.14 slim + uv, non-root, `/data` volume           | `build/api-image`   | wip    |
+| 7.2 | `app/Dockerfile` + `app/nginx.conf`: build, serve SPA, proxy `/api`         | `build/app-image`   | todo   |
+| 7.3 | `compose.yaml`: web + api, SQLite volume, env passthrough                   | `build/compose`     | todo   |
+| 7.4 | CI: build both images on each PR (no publish)                               | `ci/docker-build`   | todo   |
 
 ## Done
 
-Phase 1 steps 1.1–1.2, CI (app, api, e2e), api settings + static serving.
+Phase 1 steps 1.1–1.2, CI (app, api, e2e), api settings, `/api` prefix.
 
 ## Later
 
