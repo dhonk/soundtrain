@@ -1,78 +1,101 @@
 # Plan
 
-Owned by the orchestrator. Status: `todo` / `wip` / `done`.
+Owned by the orchestrator. Status: `todo` / `wip` / `done`. A step is done when its PR merges.
+Every step: branch from `origin/main`, failing test first, code, `check` skill green, PR ≤400 lines.
 
-## How every step runs (TDD)
+## Product
 
-1. Branch from `origin/main`, named as in the step.
-2. Red: write the failing test(s) first, in `tests/` mirroring the `src/` path.
-3. Green: write the minimum code that makes them pass.
-4. Refactor, then run the `check` skill until everything is green.
-5. Open one PR per step, with at most 400 changed lines.
+Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless noted.
 
-A step is done when its PR is merged.
+| Category  | Plays                                  | Shown on staff | User answers                  |
+|-----------|----------------------------------------|----------------|-------------------------------|
+| interval  | note a, then note b                    | a              | places b on the staff         |
+| harmony   | a and b together                       | a (lower)      | places b (b ≥ a)              |
+| chord     | a chord (root 60–67) together          | nothing        | picks the quality             |
+| melody    | 4 notes of C major, one after another  | the first note | places notes 2–4 in order     |
 
-## Phase 1: pitch quiz (app only)
+- Chord qualities: `maj`, `min`, `dim`, `aug`, `maj7`, `7`, `m7`.
+- Notes last a quarter note at 100 bpm. Sine-like synth with a soft envelope.
+- Replay is unlimited; the question never changes after it is created.
+- After answering: correct/incorrect, the solution, updated score and streak.
+- Must be signed in to play. Scores per category: attempts, correct, streak, best streak.
+- Look: dark, calm, polished. Design tokens in CSS variables. Responsive. Keyboard accessible.
 
-Game spec:
-- When a question starts, two random pitches are picked from C4–C5 (MIDI 60–72, unison allowed).
-  They are fixed for every replay.
-- Playback: sine waves, each note a quarter note at 100 bpm (0.6 s), first note then second.
-- The first note is drawn on a treble-clef staff. The user moves the second note up or down
-  (drag, or arrow keys) in semitones, within C4–C5, with no sound while it moves.
-- Accidentals are sharps only.
-- Check: the guess turns green or red and the correct note is shown.
-  Interval names come later.
-- In-memory score and streak only; they reset on reload.
+## API contract (`/api`, JSON, snake_case)
 
-| #    | Step                                                                                  | Branch                  | Status |
-|------|---------------------------------------------------------------------------------------|-------------------------|--------|
-| 1.1  | `music/pitch`: MIDI range consts, `pitchName` (sharps), `midiToHz`                     | `feat/music-pitch`      | todo   |
-| 1.2  | `music/tempo`: `quarterNoteSeconds(bpm)`                                               | `feat/music-tempo`      | todo   |
-| 1.3  | `quiz/question`: `newQuestion(rng)` → `{ first, second }`, both in range              | `feat/quiz-question`    | todo   |
-| 1.4  | `quiz/state`: reducer (new, move guess ±1 clamped, check, next) + score/streak        | `feat/quiz-state`       | todo   |
-| 1.5  | `staff/layout`: MIDI → staff step, sharp flag, ledger lines (treble, C4–C5)             | `feat/staff-layout`     | todo   |
-| 1.6  | `audio/player`: play the note pair (not tested, per the rules)                         | `feat/audio-player`     | todo   |
-| 1.7  | `components/Staff`: SVG clef, lines, first note                                        | `feat/staff-component`  | todo   |
-| 1.8  | `components/Staff`: movable guess note (drag + arrow keys)                             | `feat/staff-guess`      | todo   |
-| 1.9  | `components/Controls`: Play/Replay, Check, Next                                        | `feat/controls`         | todo   |
-| 1.10 | `components/Feedback`: green/red result, the correct note, score/streak                | `feat/feedback`         | todo   |
-| 1.11 | `App`: wire the reducer, audio (stubbed in tests) and components                       | `feat/app-wiring`       | todo   |
-| 1.12 | Playwright setup + e2e for one full question                                           | `test/e2e-setup`        | todo   |
+- Auth: an httpOnly `session` cookie (SameSite=Lax). Passwords: stdlib `hashlib.scrypt` + salt.
+- `POST /auth/register` `{username, password}` → 201 `User`, sets cookie. 409 if taken.
+  username 3–32 chars `[a-z0-9_]`, password ≥ 8 chars, else 422.
+- `POST /auth/login` → 200 `User`, sets cookie; 401 on bad credentials.
+- `POST /auth/logout` → 204, clears cookie. `GET /auth/me` → 200 `User` or 401.
+- `User`: `{id, username}`.
+- `POST /questions` `{category}` → 201 `Question`. 401 if signed out.
+- `Question`: `{id, category, play: int[][], shown: int[], choices: str[], answer_length: int}`.
+  `play` is a sequence of note groups (a group sounds together). `choices` is empty except for chord.
+  `answer_length` is how many notes to place (0 for chord).
+- `POST /questions/{id}/answer` `{guess: int[] | str}` → 200
+  `{correct: bool, solution: int[] | str, score: Score}`. 404 if not the user's; 409 if answered.
+- `GET /scores` → 200 `Score[]`, one per category.
+  `Score`: `{category, attempts, correct, streak, best_streak}`.
 
-## Phase 2: CI
+## Layout
 
-| #   | Step                                                          | Branch          | Status |
-|-----|---------------------------------------------------------------|-----------------|--------|
-| 2.1 | Workflow job: app lint, typecheck, test, format:check, build  | `ci/app-checks` | todo   |
-| 2.2 | Workflow job: api ruff, pyright, pytest                       | `ci/api-checks` | todo   |
-| 2.3 | Workflow job: Playwright e2e                                  | `ci/e2e`        | todo   |
+```
+api/app/db/          engine, session dependency, table models
+api/app/auth/        passwords, routes, current-user dependency
+api/app/theory/      intervals, chords, scales (pure)
+api/app/questions/   one generator per category, routes, schemas
+api/app/scores/      routes
+app/src/api/         typed fetch client
+app/src/audio/       Web Audio player
+app/src/music/       pitch, tempo (pure)
+app/src/staff/       layout math + Staff component
+app/src/ui/          shared components (Button, Card, ...)
+app/src/screens/     Auth, Home, Game
+app/src/games/       per-category answer inputs
+app/src/styles/      tokens.css, global.css
+```
 
-## Phase 3: containers
+## Phase 5: backend
 
-- One image: the app build is served by FastAPI next to `/api`.
-- SQLite lives on a volume.
-- Config is injected as env vars at runtime; no `.env` files in the repo.
-- Local dev stays native; Compose is for prod-like runs.
+| #    | Step                                                                     | Branch                | Status |
+|------|--------------------------------------------------------------------------|-----------------------|--------|
+| 5.1  | `db`: sqlmodel dep, engine from settings, session dep, `User`, `Session` | `feat/api-db`         | todo   |
+| 5.2  | `theory`: interval/chord/scale data + helpers (pure)                     | `feat/api-theory`     | todo   |
+| 5.3  | `auth`: passwords + register/login/logout/me + current-user dep          | `feat/api-auth`       | todo   |
+| 5.4  | `questions`: 4 generators (pure, rng injected)                           | `feat/api-generators` | todo   |
+| 5.5  | `questions`: `Question` table + create/answer routes                     | `feat/api-questions`  | todo   |
+| 5.6  | `scores`: `GET /scores`                                                  | `feat/api-scores`     | todo   |
 
-| #   | Step                                                                         | Branch                | Status |
-|-----|------------------------------------------------------------------------------|-----------------------|--------|
-| 3.1 | api settings from env vars (no deps, or ask first)                           | `feat/api-settings`   | todo   |
-| 3.2 | FastAPI serves the built app; `/api` prefix for routes                       | `feat/api-static`     | todo   |
-| 3.3 | Multi-stage Dockerfile (node build → python 3.14 slim + uv, non-root)        | `build/dockerfile`    | todo   |
-| 3.4 | `compose.yaml`: one service, SQLite volume, env passthrough                  | `build/compose`       | todo   |
-| 3.5 | CI: build the image on each PR (no publish)                                  | `ci/docker-build`     | todo   |
+## Phase 6: app
 
-## Phase 4: backend data (outline; refine before starting)
+| #    | Step                                                                | Branch               | Status |
+|------|---------------------------------------------------------------------|----------------------|--------|
+| 6.1  | `styles` tokens + global, `ui` Button/Card, app shell header        | `feat/app-shell`     | todo   |
+| 6.2  | `api` client + types for the whole contract; Vite `/api` proxy      | `feat/app-api`       | todo   |
+| 6.3  | `audio/player`: play `int[][]` groups (untested, stubbed elsewhere) | `feat/app-audio`     | todo   |
+| 6.4  | `staff/layout`: MIDI → staff step, sharp flag, ledger lines         | `feat/staff-layout`  | todo   |
+| 6.5  | `staff/Staff`: SVG clef, lines, shown notes                         | `feat/staff`         | todo   |
+| 6.6  | `staff/Staff`: editable notes (click/drag, arrow keys, Tab)         | `feat/staff-input`   | todo   |
+| 6.7  | `screens/Auth`: sign in / register                                  | `feat/screen-auth`   | todo   |
+| 6.8  | `screens/Home`: category cards with scores                          | `feat/screen-home`   | todo   |
+| 6.9  | `screens/Game`: load, play/replay, submit, feedback, next           | `feat/screen-game`   | todo   |
+| 6.10 | `games`: staff input (interval, harmony, melody), chord choices     | `feat/games`         | todo   |
+| 6.11 | `App`: auth gate + screen switching                                 | `feat/app-wiring`    | todo   |
+| 6.12 | e2e: sign in and answer each category (API mocked via `page.route`) | `test/e2e-flows`     | todo   |
 
-- 4.1 SQLModel (approved) + engine/session dependency; tests use in-memory SQLite.
-- 4.2 `Attempt` model + `POST /api/attempts` (raw attempts).
-- 4.3 Vite dev proxy `/api` → `localhost:8000`.
-- 4.4 Accounts with login: design the security approach with the user first.
+## Phase 7: containers
+
+| #   | Step                                                                  | Branch             | Status |
+|-----|-----------------------------------------------------------------------|--------------------|--------|
+| 7.1 | Multi-stage Dockerfile (node build → python 3.14 slim + uv, non-root) | `build/dockerfile` | todo   |
+| 7.2 | `compose.yaml`: one service, SQLite volume, env passthrough           | `build/compose`    | todo   |
+| 7.3 | CI: build the image on each PR (no publish)                           | `ci/docker-build`  | todo   |
+
+## Done
+
+Phase 1 steps 1.1–1.2, CI (app, api, e2e), api settings + static serving.
 
 ## Later
 
-- Interval names in the feedback.
-- Chord-quality questions.
-- Gamification design.
-- Hosting.
+Levels and difficulty, more chord types, leaderboard, hosting.
