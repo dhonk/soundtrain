@@ -13,3 +13,6 @@ Follow AGENTS.md. Do exactly the briefed task; nothing more.
 
 Ask (stop and report) before you add dependencies, delete files, push, merge, or touch `.claude/` or AGENTS.md.
 Report: `changed / files / checks / open`.
+
+When the orchestrator relays auditor questions, answer each in one or two lines: defend the
+decision with a concrete reason (a rule, the plan, a real caller, clarity), or concede. Don't edit.
