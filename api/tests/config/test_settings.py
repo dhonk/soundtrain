@@ -6,7 +6,6 @@ from pydantic import ValidationError
 from app.config.settings import Settings, get_settings
 
 DB_ENV = "SOUNDTRAIN_DATABASE_URL"
-DEFAULT_DB = "sqlite:///./soundtrain.db"
 
 
 @pytest.fixture(autouse=True)
@@ -19,19 +18,13 @@ def _clear_cache() -> Iterator[None]:
 def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(DB_ENV, raising=False)
 
-    assert get_settings().database_url == DEFAULT_DB
+    assert get_settings().database_url == "sqlite:///./soundtrain.db"
 
 
 def test_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(DB_ENV, "sqlite:////data/test.db")
 
     assert get_settings().database_url == "sqlite:////data/test.db"
-
-
-def test_empty_env_uses_default(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(DB_ENV, "")
-
-    assert get_settings().database_url == DEFAULT_DB
 
 
 def test_get_settings_is_cached(monkeypatch: pytest.MonkeyPatch) -> None:

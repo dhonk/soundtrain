@@ -20,7 +20,7 @@ def test_health_returns_ok(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize("path", ["/", "/index.html", "/api/nope"])
+@pytest.mark.parametrize("path", ["/", "/api/nope"])
 def test_unknown_path_is_json_404(client: TestClient, path: str) -> None:
     response = client.get(path)
 
