@@ -51,24 +51,18 @@ describe('Auth', () => {
   })
 
   it.each([
-    [401, 'Wrong username or password.'],
-    [409, 'That username is taken.'],
-    [422, 'Invalid username or password.'],
-    [500, 'Something went wrong. Try again.'],
-  ])('shows the message for status %i', async (status, message) => {
-    vi.mocked(login).mockRejectedValue(new ApiError(status, 'failed'))
+    [new ApiError(401, ''), 'Wrong username or password.'],
+    [new ApiError(409, ''), 'That username is taken.'],
+    [new ApiError(422, ''), 'Invalid username or password.'],
+    [new ApiError(500, ''), 'Something went wrong. Try again.'],
+    [new TypeError('network'), 'Something went wrong. Try again.'],
+  ])('shows the message for %o', async (error, message) => {
+    vi.mocked(login).mockRejectedValue(error)
     const onSignedIn = vi.fn()
     render(<Auth onSignedIn={onSignedIn} />)
     fillAndSubmit('Sign in')
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()
     expect(onSignedIn).not.toHaveBeenCalled()
-  })
-
-  it('shows the generic message for non-API errors', async () => {
-    vi.mocked(login).mockRejectedValue(new TypeError('network'))
-    render(<Auth onSignedIn={vi.fn()} />)
-    fillAndSubmit('Sign in')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
   })
 })

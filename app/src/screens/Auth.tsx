@@ -11,11 +11,6 @@ const ERRORS: Partial<Record<number, string>> = {
   422: 'Invalid username or password.',
 }
 
-function errorMessage(error: unknown): string {
-  const known = error instanceof ApiError ? ERRORS[error.status] : undefined
-  return known ?? 'Something went wrong. Try again.'
-}
-
 export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
   const [isLogin, setIsLogin] = useState(true)
   const [username, setUsername] = useState('')
@@ -30,7 +25,8 @@ export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
     try {
       onSignedIn(await (isLogin ? login : register)(username, password))
     } catch (err) {
-      setError(errorMessage(err))
+      const known = err instanceof ApiError ? ERRORS[err.status] : undefined
+      setError(known ?? 'Something went wrong. Try again.')
       setBusy(false)
     }
   }
