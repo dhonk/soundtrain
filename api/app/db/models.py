@@ -7,6 +7,6 @@ class User(SQLModel, table=True):
     password_hash: str
 
 
-class Session(SQLModel, table=True):
+class AuthSession(SQLModel, table=True):
     token: str = Field(primary_key=True)
     user_id: int = Field(foreign_key="user.id")

@@ -63,13 +63,13 @@ def test_no_static_dir_mounts_nothing() -> None:
     assert client.get("/").status_code == 404
 
 
-def test_lifespan_creates_tables() -> None:
-    app = create_app(Settings(database_url="sqlite://"))
+def test_lifespan_creates_tables(tmp_path: Path) -> None:
+    app = create_app(Settings(database_url=f"sqlite:///{tmp_path / 'test.db'}"))
 
     with TestClient(app):
         tables = inspect(app.state.engine).get_table_names()
 
-    assert {"user", "session"} <= set(tables)
+    assert {"user", "authsession"} <= set(tables)
 
 
 def test_missing_static_dir_mounts_nothing(tmp_path: Path) -> None:
