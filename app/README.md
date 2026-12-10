@@ -13,6 +13,8 @@ Vite + React + TypeScript frontend.
 
 ## Layout
 
+- `src/`: production code only (type-checked by `tsconfig.app.json`).
+- `tests/`: all test code, `*.test.{ts,tsx}` plus `setup.ts` (`tsconfig.test.json`).
 - `src/audio/`: Web Audio API playback (tones, intervals, chords).
 - `src/exercises/`: exercise logic (interval and chord-quality quizzes).
 - `src/components/`: shared React UI components.
