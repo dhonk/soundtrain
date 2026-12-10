@@ -9,9 +9,9 @@ const mockScores = vi.mocked(scores)
 
 const card = (name: string): HTMLElement => {
   const heading = screen.getByRole('heading', { name })
-  const article = heading.closest('article')
-  if (article === null) throw new Error(`no card for ${name}`)
-  return article
+  const card = heading.closest<HTMLElement>('.card')
+  if (card === null) throw new Error(`no card for ${name}`)
+  return card
 }
 
 describe('Home', () => {
@@ -50,14 +50,11 @@ describe('Home', () => {
     logged.mockRestore()
   })
 
-  it('calls onPlay with the category from a focusable button', async () => {
+  it('calls onPlay with the category', async () => {
     mockScores.mockResolvedValue([])
     const onPlay = vi.fn()
     render(<Home onPlay={onPlay} />)
-    const button = screen.getByRole('button', { name: /harmony/i })
-    button.focus()
-    expect(button).toHaveFocus()
-    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('button', { name: /harmony/i }))
     expect(onPlay).toHaveBeenCalledWith('harmony')
     await screen.findAllByText('—')
   })

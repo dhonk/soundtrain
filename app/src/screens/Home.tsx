@@ -5,12 +5,12 @@ import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import './Home.css'
 
-const CATEGORIES: Record<Category, { title: string; description: string }> = {
-  interval: { title: 'Intervals', description: 'Hear two notes, place the second on the staff.' },
-  harmony: { title: 'Harmony', description: 'Hear notes together, write them all down.' },
-  chord: { title: 'Chords', description: 'Name the chord quality you hear.' },
-  melody: { title: 'Melody', description: 'Hear a short tune, write it out.' },
-}
+const CATEGORIES: [Category, string, string][] = [
+  ['interval', 'Intervals', 'Hear two notes, place the second on the staff.'],
+  ['harmony', 'Harmony', 'Hear notes together, write them all down.'],
+  ['chord', 'Chords', 'Name the chord quality you hear.'],
+  ['melody', 'Melody', 'Hear a short tune, write it out.'],
+]
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; scores: Score[] }
 
@@ -34,45 +34,40 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
     )
   }, [])
 
-  const list = state.status === 'ready' ? state.scores : []
-
   return (
     <section className="home">
       {state.status === 'loading' && <p role="status">Loading scores…</p>}
       {state.status === 'error' && <p role="alert">Couldn't load scores.</p>}
       <div className="home__grid">
-        {(Object.keys(CATEGORIES) as Category[]).map((category) => {
-          const { title, description } = CATEGORIES[category]
-          const score = list.find((s) => s.category === category)
+        {CATEGORIES.map(([category, title, description]) => {
+          const score =
+            state.status === 'ready' ? state.scores.find((s) => s.category === category) : undefined
+          const stats = [
+            ['Accuracy', accuracy(score)],
+            ['Streak', score?.streak ?? 0],
+            ['Best', score?.best_streak ?? 0],
+          ] as const
           return (
             <Card key={category} className="home__card">
-              <article>
-                <h2>{title}</h2>
-                <p className="home__description">{description}</p>
-                <dl className="home__stats">
-                  <div>
-                    <dt>Accuracy</dt>
-                    <dd>{accuracy(score)}</dd>
+              <h2>{title}</h2>
+              <p className="home__description">{description}</p>
+              <dl className="home__stats">
+                {stats.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
                   </div>
-                  <div>
-                    <dt>Streak</dt>
-                    <dd>{score?.streak ?? 0}</dd>
-                  </div>
-                  <div>
-                    <dt>Best</dt>
-                    <dd>{score?.best_streak ?? 0}</dd>
-                  </div>
-                </dl>
-                <Button
-                  className="home__play"
-                  aria-label={`Play ${title}`}
-                  onClick={() => {
-                    onPlay(category)
-                  }}
-                >
-                  Play
-                </Button>
-              </article>
+                ))}
+              </dl>
+              <Button
+                className="home__play"
+                aria-label={`Play ${title}`}
+                onClick={() => {
+                  onPlay(category)
+                }}
+              >
+                Play
+              </Button>
             </Card>
           )
         })}
