@@ -140,6 +140,8 @@ You must ask before:
   - **planner**: turns goals into tasks.
   - **implementer**: writes code and tests.
   - **reviewer**: reviews the code and runs or writes tests.
+  - **auditor**: adversarially audits the implementer's branch and makes it simpler and leaner: no duplicate helpers, no
+    premature abstraction, clear structure. Behaviour stays the same.
   - **docs**: maintains the docs.
   - **Explorers/researchers**: read-only.
   - **Parallel agents**: run in git worktrees, one branch each.
@@ -149,6 +151,7 @@ You must ask before:
 - Keep context low. Pass only what the task needs.
 - Brief (orchestrator to agent): `goal / files / done-when`.
 - Report (agent to orchestrator): `changed / files / checks / open`. There is no line limit, but stay concise.
+- Step flow: implementer commits → auditor commits → the orchestrator verifies → PR.
 - The orchestrator verifies every report before the next step.
 - `docs/decisions/`: record real decisions only, with a one-line reason each (e.g. "chose X over Y because Z"). It is not an activity log.
 - Skills:
