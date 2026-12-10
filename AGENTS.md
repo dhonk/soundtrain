@@ -137,6 +137,11 @@ You must ask before:
     - New worktrees start from `main`. Run `git fetch origin`, then branch from `origin/main`, or check out the existing branch the brief names.
     - Subagents never push. The orchestrator verifies, rebases if needed, and pushes.
     - When done, run `git checkout --detach` so the branch is free for the next agent.
+  - **Leads** (sub-orchestrators): `frontend-code-lead` (app/src), `frontend-test-lead` (app/tests),
+    `backend-code-lead` (api/app), `backend-test-lead` (api/tests).
+    - Each owns one area. It splits its task into steps and does them itself, because subagents can't spawn subagents.
+    - Leads coordinate only through the orchestrator.
+    - Test leads never change production code; they report bugs instead.
 - Keep context low. Pass only what the task needs.
 - Brief (orchestrator to agent): `goal / files / done-when`.
 - Report (agent to orchestrator): `changed / files / checks / open`. There is no line limit, but stay concise.
