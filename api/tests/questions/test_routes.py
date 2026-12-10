@@ -37,7 +37,9 @@ def _answer(client: TestClient, question_id: int, guess: list[int] | str) -> tup
 
 
 def _wrong(solution: list[int] | str) -> list[int] | str:
-    return "nope" if isinstance(solution, str) else []
+    if isinstance(solution, str):
+        return "min" if solution == "maj" else "maj"
+    return [n + 1 for n in solution]
 
 
 @pytest.fixture
@@ -76,6 +78,29 @@ def test_answer(user: TestClient, category: str, right: bool) -> None:
     assert body["solution"] == solution
 
 
+@pytest.mark.parametrize(
+    ("category", "guess"),
+    [
+        ("interval", []),
+        ("interval", [60, 62]),
+        ("interval", "maj"),
+        ("harmony", [60, 62]),
+        ("melody", [60]),
+        ("melody", "maj"),
+        ("chord", []),
+        ("chord", [60]),
+        ("chord", "nope"),
+    ],
+)
+def test_malformed_guess_is_422_and_keeps_question(
+    user: TestClient, category: str, guess: list[int] | str
+) -> None:
+    question_id = _create(user, category)["id"]
+
+    assert _answer(user, question_id, guess)[0] == 422
+    assert _answer(user, question_id, _solution(user, question_id))[0] == 200
+
+
 def test_answer_other_users_question_is_404(user: TestClient) -> None:
     question_id = _create(user)["id"]
     _sign_in(user, "bob")
@@ -92,7 +117,7 @@ def test_answer_twice_is_409(user: TestClient) -> None:
 
 
 def test_score_counts_answers_in_category(user: TestClient) -> None:
-    _answer(user, _create(user, "chord")["id"], "x")
+    _answer(user, _create(user, "chord")["id"], "maj")
     score: dict[str, Any] = {}
     for right in [False, True, True]:
         question_id = _create(user)["id"]

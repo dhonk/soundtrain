@@ -20,6 +20,12 @@ def _user_id(user: User) -> int:
     return user.id
 
 
+def _well_formed(question: Question, guess: list[int] | str) -> bool:
+    if isinstance(guess, str):
+        return guess in question.choices
+    return question.answer_length > 0 and len(guess) == question.answer_length
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_question(body: QuestionCreate, user: CurrentUser, db: DbSession) -> QuestionOut:
     generated = GENERATORS[body.category](_rng)
@@ -36,6 +42,8 @@ def answer(question_id: int, body: Answer, user: CurrentUser, db: DbSession) -> 
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Question not found")
     if question.correct is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Already answered")
+    if not _well_formed(question, body.guess):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Malformed guess")
     question.correct = body.guess == question.solution
     db.add(question)
     db.commit()
