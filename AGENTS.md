@@ -5,33 +5,34 @@ Instructions for all AI agents in this repo, orchestrator included.
 ## Be concise (top rule)
 
 - Keep everything short: reports, briefs, docs, comments, commit messages.
-- When writing, follow this priority: **rules > clarity > conciseness > prose > style**.
-- Readability comes before cleverness.
+- Priority: **rules > correctness > conciseness > readability > maintainability > prose**.
+- Code must be readable but concise. Readability beats cleverness.
+- The user rolls back to the last acceptable commit if code isn't minimal and clean.
 
 ## Project
 
 - **soundtrain**: a gamified ear-training web app. It is a hobby/learning prototype that the user actually uses.
 - Goals:
-  - Interval recognition. First game: hear two notes, then place the second one on a staff.
-    The spec is in `docs/PLAN.md`.
-  - Chord-quality recognition (maj, min, 7, 9, dim, ...).
+  - A polished, beautiful app with four categories: intervals, chords, melody memorization,
+    harmonies. Spec and API contract: `docs/PLAN.md`.
+  - The backend owns users, scores and question generation; the app renders and plays.
 - Non-goal: absolute/perfect pitch training.
 - The quality bar is relaxed, except where a rule below says otherwise.
 - TODO: gamification design (scoring, levels).
 
 ## Current phase
 
-- The user is hands-on. Confirm more often rather than less.
-- The orchestrator works through `docs/PLAN.md` one step at a time. Each step is small, test-driven and its own PR.
-- Agent autonomy will grow over time. The user updates this section when it does.
+- The orchestrator works through `docs/PLAN.md` autonomously, in parallel where steps allow.
+  Each step is small, test-driven and its own PR.
+- The orchestrator merges PRs once checks are green.
+- Every ~15 merged PRs: a holistic audit by read-only subagents, then refactor PRs.
 
 ## Stack
 
-- `app/`: Vite + React + TypeScript. Audio uses the Web Audio API. Most logic lives here.
+- `app/`: Vite + React + TypeScript. Audio uses the Web Audio API. Plain CSS, no UI library.
   - Add no extra frameworks without justification and user approval.
 - `api/`: Python 3.14 + FastAPI, kept minimal.
-  - Now: health endpoint only.
-  - Later: scores/progress in SQLite via SQLModel, and accounts with login.
+  - Users, sessions, questions and scores in SQLite via SQLModel.
 - Deployment: one Docker image. FastAPI serves the built app and `/api`. SQLite lives on a volume.
   Config comes from env vars injected at runtime, with no `.env` files. Dev runs natively.
 - Node: the latest active LTS. Pin the exact version at scaffold time in `.nvmrc` and in `engines` in package.json.
@@ -80,7 +81,9 @@ Run app commands from `app/` and api commands from `api/`.
 - Python: pyright strict. Add full type hints, private functions included.
 - Small, readable functions.
 - Max line length 100 chars (Prettier + ESLint `max-len` in app, ruff in api).
-- Comment only when the intent isn't obvious.
+- Comments: one line max, except a docstring/JSDoc explaining a function.
+  If code needs a comment to justify it, rewrite the code.
+- Let the directory structure explain the code: one concern per file, grouped by feature.
 - Handle errors explicitly. Never swallow them silently.
 
 ## Dependencies
@@ -110,7 +113,7 @@ Run app commands from `app/` and api commands from `api/`.
   run `git config core.hooksPath .githooks` once per clone.
 - PRs: max 400 changed lines (lockfiles excluded). Split bigger work. Enforced by CI
   (`.github/workflows/pr-checks.yml`).
-- **Only the user merges to main.** TODO: the orchestrator may get merge authority later.
+- Only the orchestrator (or the user) merges to main, with merge commits, after green CI.
 
 ## Permissions
 
@@ -120,7 +123,6 @@ You may, without asking:
 - Commit on your own task branch.
 
 You must ask before:
-- Merging.
 - Pushing.
 - Adding dependencies.
 - Deleting files.

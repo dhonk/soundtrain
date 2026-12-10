@@ -14,6 +14,7 @@ Read the diff `origin/main...<branch>`. Ask one pointed question per decision yo
 - **Premature abstraction:** what uses this wrapper, option, generic or export today?
 - **Structure:** why this file, name and directory? Does the test mirror the source path?
 - **Types/naming:** why this cast, broad type or vague name?
+- **Comments:** why does this need a comment? A justifying comment means the code is wrong.
 - **Tests:** what behaviour does this test prove that no other test does?
 
 Each question names file:line and the cut you propose, with its net LOC.
