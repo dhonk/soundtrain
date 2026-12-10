@@ -1,0 +1,3 @@
+#!/bin/sh
+# Enforce commit message length limits. Enable with: git config core.hooksPath .githooks
+exec sh "$(dirname "$0")/check-msg.sh" "$1"

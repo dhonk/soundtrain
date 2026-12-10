@@ -1,0 +1,48 @@
+name: PR checks
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  pr-size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: At most 400 changed lines (lockfiles excluded)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          total=$(git diff --numstat "$BASE...$HEAD" -- . \
+            ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/uv.lock' \
+            | awk '$1 != "-" { s += $1 + $2 } END { print s + 0 }')
+          echo "Changed lines: $total (max 400)"
+          if [ "$total" -gt 400 ]; then
+            echo "::error::PR changes $total lines, max is 400. Split it."
+            exit 1
+          fi
+
+  commit-messages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Commit messages at most 20 lines, 100 chars each
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          fail=0
+          for sha in $(git rev-list "$BASE..$HEAD"); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg"
+            if ! sh .githooks/check-msg.sh "$RUNNER_TEMP/msg"; then
+              echo "::error::Commit $sha breaks the message limits."
+              fail=1
+            fi
+          done
+          exit $fail
