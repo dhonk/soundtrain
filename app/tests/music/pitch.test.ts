@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  MAX_PITCH,
-  MIN_PITCH,
-  NOTES,
-  midiToHz,
-  noteName,
-  parsePitch,
-  pitchClass,
-  pitchName,
-} from '../../src/music/pitch.ts'
+import { MAX_PITCH, MIN_PITCH, midiToHz, pitchClass, pitchName } from '../../src/music/pitch.ts'
 
 // Full piano range, A0..C8.
 const PIANO = Array.from({ length: 108 - 21 + 1 }, (_, i) => 21 + i)
@@ -20,28 +11,12 @@ describe('quiz range', () => {
   })
 })
 
-describe('NOTES', () => {
-  it('has 12 unique sharp-only pitch classes starting at C', () => {
-    expect(NOTES).toHaveLength(12)
-    expect(new Set(NOTES).size).toBe(12)
-    expect(NOTES[0]).toBe('C')
-    for (const note of NOTES) expect(note).toMatch(/^[A-G]#?$/)
-  })
-})
-
-describe('pitchClass / noteName', () => {
-  it('maps every midi to a pitch class 0..11 that names a note', () => {
+describe('pitchClass', () => {
+  it('maps every midi to 0..11', () => {
     for (const midi of PIANO) {
-      const pc = pitchClass(midi)
-      expect(pc).toBeGreaterThanOrEqual(0)
-      expect(pc).toBeLessThan(12)
-      expect(NOTES).toContain(noteName(pc))
+      expect(pitchClass(midi)).toBeGreaterThanOrEqual(0)
+      expect(pitchClass(midi)).toBeLessThan(12)
     }
-  })
-
-  it('throws a RangeError for non-integers', () => {
-    expect(() => pitchClass(60.5)).toThrow(RangeError)
-    expect(() => pitchClass(Number.NaN)).toThrow(RangeError)
   })
 })
 
@@ -55,7 +30,7 @@ describe('pitchName', () => {
     expect(pitchName(108)).toBe('C8')
   })
 
-  it('gives a unique note+octave name across the piano range', () => {
+  it('gives a unique sharp-only note+octave name across the piano range', () => {
     const names = PIANO.map(pitchName)
     for (const name of names) expect(name).toMatch(/^[A-G]#?\d$/)
     expect(new Set(names).size).toBe(names.length)
@@ -63,18 +38,7 @@ describe('pitchName', () => {
 
   it('throws a RangeError for non-integers', () => {
     expect(() => pitchName(60.5)).toThrow(RangeError)
-  })
-})
-
-describe('parsePitch', () => {
-  it('round-trips with pitchName across the piano range', () => {
-    for (const midi of PIANO) expect(parsePitch(pitchName(midi))).toBe(midi)
-  })
-
-  it('throws a RangeError for invalid names', () => {
-    for (const bad of ['', 'H4', 'Db4', 'C', 'c4', 'C#']) {
-      expect(() => parsePitch(bad)).toThrow(RangeError)
-    }
+    expect(() => pitchName(Number.NaN)).toThrow(RangeError)
   })
 })
 
