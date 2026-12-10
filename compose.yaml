@@ -1,0 +1,17 @@
+services:
+  api:
+    build: api
+    volumes:
+      - data:/data
+    environment:
+      - SOUNDTRAIN_DATABASE_URL
+
+  web:
+    build: app
+    depends_on:
+      - api
+    ports:
+      - "8080:8080"
+
+volumes:
+  data:
