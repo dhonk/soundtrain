@@ -12,7 +12,8 @@ Instructions for all AI agents in this repo, orchestrator included.
 
 - **soundtrain**: a gamified ear-training web app. It is a hobby/learning prototype that the user actually uses.
 - Goals:
-  - Interval recognition.
+  - Interval recognition. First game: hear two notes, then place the second one on a staff.
+    The spec is in `docs/PLAN.md`.
   - Chord-quality recognition (maj, min, 7, 9, dim, ...).
 - Non-goal: absolute/perfect pitch training.
 - The quality bar is relaxed, except where a rule below says otherwise.
@@ -21,7 +22,7 @@ Instructions for all AI agents in this repo, orchestrator included.
 ## Current phase
 
 - The user is hands-on. Confirm more often rather than less.
-- First task: create the directory structure only (see Layout), then report. Write no app code yet.
+- The orchestrator works through `docs/PLAN.md` one step at a time. Each step is small, test-driven and its own PR.
 - Agent autonomy will grow over time. The user updates this section when it does.
 
 ## Stack
@@ -30,7 +31,9 @@ Instructions for all AI agents in this repo, orchestrator included.
   - Add no extra frameworks without justification and user approval.
 - `api/`: Python 3.14 + FastAPI, kept minimal.
   - Now: health endpoint only.
-  - Later: scores/progress in SQLite.
+  - Later: scores/progress in SQLite via SQLModel, and accounts with login.
+- Deployment: one Docker image. FastAPI serves the built app and `/api`. SQLite lives on a volume.
+  Config comes from env vars injected at runtime, with no `.env` files. Dev runs natively.
 - Node: the latest active LTS. Pin the exact version at scaffold time in `.nvmrc` and in `engines` in package.json.
 
 ## Layout
@@ -87,7 +90,12 @@ Run app commands from `app/` and api commands from `api/`.
 
 ## Testing
 
-- Test everything: logic, components, API endpoints.
+- Use TDD: write the failing test first, then the code.
+- Test everything: logic, every component (interaction tests), API endpoints, plus Playwright e2e.
+- Don't test sound output. Stub the audio module in component and e2e tests.
+- Make tests check that results are valid (e.g. in range), not seeded exact values.
+- Mirror the source tree: `app/src/x/y.ts` → `app/tests/x/y.test.ts`, `api/app/x.py` → `api/tests/test_x.py`.
+- There is no coverage target.
 - Lint, typecheck and tests must all be green before every commit or merge.
 
 ## Git
