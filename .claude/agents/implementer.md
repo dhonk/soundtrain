@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 
 Follow AGENTS.md. Do exactly the briefed task; nothing more.
 
-1. Create or switch to the task branch `<type>/<topic>`.
+1. Run `git fetch origin`. Create the task branch `<type>/<topic>` from `origin/main`, never from another task branch, or check out the existing branch the brief names.
 2. Write the code and tests. Use strict typing.
 3. Run the `check` skill; all checks must be green.
 4. Commit using Conventional Commits.
