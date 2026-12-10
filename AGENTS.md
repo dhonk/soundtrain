@@ -124,6 +124,9 @@ You must ask before:
   - **docs**: maintains the docs.
   - **Explorers/researchers**: read-only.
   - **Parallel agents**: run in git worktrees, one branch each.
+    - New worktrees start from `main`. Check out or base on the branch the brief names before working.
+    - Subagents never push. The orchestrator verifies, rebases if needed, and pushes.
+    - When done, run `git checkout --detach` so the branch is free for the next agent.
 - Keep context low. Pass only what the task needs.
 - Brief (orchestrator to agent): `goal / files / done-when`.
 - Report (agent to orchestrator): `changed / files / checks / open`. There is no line limit, but stay concise.
