@@ -91,6 +91,8 @@ Run app commands from `app/` and api commands from `api/`.
 
 - The repo is public on GitHub. The user creates the remote.
 - Work on one branch per task, named `<type>/<topic>`, e.g. `feat/interval-quiz`. Branches may be split further later.
+- Create every new branch from up-to-date `origin/main`, never from another task branch. No stacked branches.
+- An agent may continue an existing task branch only when its brief names that branch.
 - Commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...).
 - **Only the user merges to main.** TODO: the orchestrator may get merge authority later.
 
@@ -125,7 +127,7 @@ You must ask before:
   - **docs**: maintains the docs.
   - **Explorers/researchers**: read-only.
   - **Parallel agents**: run in git worktrees, one branch each.
-    - New worktrees start from `main`. Check out or base on the branch the brief names before working.
+    - New worktrees start from `main`. Run `git fetch origin`, then branch from `origin/main`, or check out the existing branch the brief names.
     - Subagents never push. The orchestrator verifies, rebases if needed, and pushes.
     - When done, run `git checkout --detach` so the branch is free for the next agent.
 - Keep context low. Pass only what the task needs.
