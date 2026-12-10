@@ -1,10 +1,10 @@
 from collections.abc import Iterator
-from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
-from app.settings import Settings, get_settings
+from app.config.settings import Settings, get_settings
 
 DB_ENV = "SOUNDTRAIN_DATABASE_URL"
 STATIC_ENV = "SOUNDTRAIN_STATIC_DIR"
@@ -53,5 +53,5 @@ def test_get_settings_is_cached(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_settings_is_frozen() -> None:
     settings = Settings()
 
-    with pytest.raises(FrozenInstanceError):
+    with pytest.raises(ValidationError):
         settings.database_url = "x"  # type: ignore[misc]
