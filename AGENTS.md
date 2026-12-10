@@ -1,0 +1,137 @@
+# AGENTS.md
+
+Instructions for all AI agents in this repo, orchestrator included.
+
+## Be concise (top rule)
+
+- Keep everything short: reports, briefs, docs, comments, commit messages.
+- When writing, follow this priority: **rules > clarity > conciseness > prose > style**.
+- Readability comes before cleverness.
+
+## Project
+
+- **soundtrain**: a gamified ear-training web app. It is a hobby/learning prototype that the user actually uses.
+- Goals:
+  - Interval recognition.
+  - Chord-quality recognition (maj, min, 7, 9, dim, ...).
+- Non-goal: absolute/perfect pitch training.
+- The quality bar is relaxed, except where a rule below says otherwise.
+- TODO: gamification design (scoring, levels).
+
+## Current phase
+
+- The user is hands-on. Confirm more often rather than less.
+- First task: create the directory structure only (see Layout), then report. Write no app code yet.
+- Agent autonomy will grow over time. The user updates this section when it does.
+
+## Stack
+
+- `app/`: Vite + React + TypeScript. Audio uses the Web Audio API. Most logic lives here.
+  - Add no extra frameworks without justification and user approval.
+- `api/`: Python 3.14 + FastAPI, kept minimal.
+  - Now: health endpoint only.
+  - Later: scores/progress in SQLite.
+- Node: the latest active LTS. Pin the exact version at scaffold time in `.nvmrc` and in `engines` in package.json.
+
+## Layout
+
+```
+app/              frontend
+api/              backend
+docs/PLAN.md      tasks + status (orchestrator only)
+docs/decisions/   ADRs
+.claude/agents/   project subagents
+.claude/skills/   project skills
+AGENTS.md
+```
+
+## Commands
+
+TODO: fill in exact commands after scaffolding.
+
+- app (npm):
+  - `npm install`
+  - `npm run dev`
+  - `npm run build`
+  - `npm run lint` (ESLint)
+  - `npm run format` (Prettier)
+  - `npm run typecheck` (`tsc --noEmit`)
+  - `npm test` (Vitest + React Testing Library)
+- api (uv):
+  - `uv sync`
+  - `uv run fastapi dev`
+  - `uv run ruff check`
+  - `uv run ruff format`
+  - `uv run pyright`
+  - `uv run pytest`
+
+## Code style
+
+- TypeScript: `strict: true`.
+- Python: pyright strict. Add full type hints, private functions included.
+- Small, readable functions.
+- Comment only when the intent isn't obvious.
+- Handle errors explicitly. Never swallow them silently.
+
+## Dependencies
+
+- Add no new dependency without explicit user approval. This includes dev tools.
+- Ask with one line: the package name and the reason.
+- Change lockfiles only through npm or uv. Never edit them by hand.
+
+## Testing
+
+- Test everything: logic, components, API endpoints.
+- Lint, typecheck and tests must all be green before every commit or merge.
+
+## Git
+
+- The repo is public on GitHub. The user creates the remote.
+- Work on one branch per task, named `<type>/<topic>`, e.g. `feat/interval-quiz`. Branches may be split further later.
+- Commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...).
+- **Only the user merges to main.** TODO: the orchestrator may get merge authority later.
+
+## Permissions
+
+You may, without asking:
+- Edit `app/`, `api/` and `docs/`. `docs/PLAN.md` is the exception: only the orchestrator edits it.
+- Run checks.
+- Commit on your own task branch.
+
+You must ask before:
+- Merging.
+- Pushing.
+- Adding dependencies.
+- Deleting files.
+- Editing `.claude/` or `AGENTS.md`.
+
+## Boundaries
+
+- Never commit secrets or `.env*` files. The repo is public.
+- Use no paid or external APIs.
+
+## Agent collaboration
+
+- All agents and skills are project-local, in `.claude/`. Never create user-level or global ones.
+- Roles:
+  - **Orchestrator** (main session): plans, splits work, briefs subagents, checks their reports, owns `docs/PLAN.md`.
+  - **planner**: turns goals into tasks.
+  - **implementer**: writes code and tests.
+  - **reviewer**: reviews the code and runs or writes tests.
+  - **docs**: maintains the docs.
+  - **Explorers/researchers**: read-only.
+  - **Parallel agents**: run in git worktrees, one branch each.
+- Keep context low. Pass only what the task needs.
+- Brief (orchestrator to agent): `goal / files / done-when`.
+- Report (agent to orchestrator): `changed / files / checks / open`. There is no line limit, but stay concise.
+- The orchestrator verifies every report before the next step.
+- `docs/decisions/`: record real decisions only, with a one-line reason each (e.g. "chose X over Y because Z"). It is not an activity log.
+- Skills:
+  - `check`: lint + typecheck + tests.
+  - `new-exercise`: add an interval or chord exercise.
+  - `adr`: record a decision.
+
+## Output to the user
+
+- Write terse plain text, with no emojis and no preamble.
+- Lead with the result. Put any open question last.
