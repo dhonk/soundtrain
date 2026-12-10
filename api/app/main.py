@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from sqlmodel import SQLModel
 
+from app.auth.routes import router as auth_router
 from app.config.settings import Settings, get_settings
 from app.db.engine import make_engine
 
@@ -26,6 +27,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="soundtrain-api", lifespan=lifespan)
     app.state.engine = engine
     app.include_router(api_router)
+    app.include_router(auth_router, prefix="/api")
     return app
 
 
