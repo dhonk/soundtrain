@@ -150,6 +150,8 @@ You must ask before:
   - **Explorers/researchers**: read-only.
   - **Parallel agents**: run in git worktrees, one branch each.
     - New worktrees start from `main`. Run `git fetch origin`, then branch from `origin/main`, or check out the existing branch the brief names.
+    - Never work in the main checkout. If your worktree is gone, add a new one under
+      `.claude/worktrees/` and remove it when done.
     - Subagents never push. The orchestrator verifies, rebases if needed, and pushes.
     - When done, run `git checkout --detach` so the branch is free for the next agent.
 - Keep context low. Pass only what the task needs.
