@@ -51,11 +51,11 @@ AGENTS.md
 
 Run app commands from `app/` and api commands from `api/`.
 
-- app (npm, Node 26 from `.nvmrc`):
+- app (npm, Node 26 from `.nvmrc`, TypeScript ~6.0):
   - `npm ci`
   - `npm run dev`
   - `npm run build`
-  - `npm run lint` (oxlint, from the Vite template; TODO: user deciding oxlint vs ESLint)
+  - `npm run lint` (ESLint, typescript-eslint strictTypeChecked)
   - `npm run typecheck` (`tsc -b`)
   - `npm test -- --run` (Vitest + React Testing Library, jsdom)
   - `npm run format`
