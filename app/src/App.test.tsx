@@ -5,8 +5,6 @@ import App from './App.tsx'
 describe('App', () => {
   it('renders the soundtrain heading', () => {
     render(<App />)
-    expect(
-      screen.getByRole('heading', { name: 'soundtrain' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'soundtrain' })).toBeInTheDocument()
   })
 })

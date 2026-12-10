@@ -73,6 +73,7 @@ Run app commands from `app/` and api commands from `api/`.
 - TypeScript: `strict: true`.
 - Python: pyright strict. Add full type hints, private functions included.
 - Small, readable functions.
+- Max line length 100 chars (Prettier + ESLint `max-len` in app, ruff in api).
 - Comment only when the intent isn't obvious.
 - Handle errors explicitly. Never swallow them silently.
 
@@ -94,6 +95,10 @@ Run app commands from `app/` and api commands from `api/`.
 - Create every new branch from up-to-date `origin/main`, never from another task branch. No stacked branches.
 - An agent may continue an existing task branch only when its brief names that branch.
 - Commit messages use Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...).
+- Commit messages: max 20 lines, max 100 chars per line. Enforced by `.githooks/commit-msg`;
+  run `git config core.hooksPath .githooks` once per clone.
+- PRs: max 400 changed lines (lockfiles excluded). Split bigger work. Enforced by CI
+  (`.github/workflows/pr-checks.yml`).
 - **Only the user merges to main.** TODO: the orchestrator may get merge authority later.
 
 ## Permissions
