@@ -13,15 +13,12 @@ export class ApiError extends Error {
 async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
-    credentials: 'include',
-    ...(body === undefined
-      ? {}
-      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? null : JSON.stringify(body),
   })
   if (!response.ok) {
     throw new ApiError(response.status, `${method} ${path} failed: ${String(response.status)}`)
   }
-  // 204 has no body.
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
