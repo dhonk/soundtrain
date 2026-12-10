@@ -3,7 +3,6 @@ services:
     build: api
     volumes:
       - data:/data
-    # Passed through from the host only when set; otherwise the image default applies.
     environment:
       - SOUNDTRAIN_DATABASE_URL
 
