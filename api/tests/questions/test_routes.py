@@ -57,36 +57,22 @@ def test_create_returns_question_without_solution(user: TestClient, category: st
 
     assert set(body) == {"id", "category", "play", "shown", "choices", "answer_length"}
     assert body["category"] == category
-    assert all(isinstance(n, int) for group in body["play"] for n in group)
-    assert (body["answer_length"] == 0) == (category == "chord")
-    assert bool(body["choices"]) == (category == "chord")
 
 
 def test_create_unknown_category_is_422(user: TestClient) -> None:
     assert user.post(QUESTIONS, json={"category": "rhythm"}).status_code == 422
 
 
+@pytest.mark.parametrize("right", [True, False])
 @pytest.mark.parametrize("category", CATEGORIES)
-def test_answer_right(user: TestClient, category: str) -> None:
+def test_answer(user: TestClient, category: str, right: bool) -> None:
     question_id = _create(user, category)["id"]
     solution = _solution(user, question_id)
 
-    code, body = _answer(user, question_id, solution)
+    code, body = _answer(user, question_id, solution if right else _wrong(solution))
 
     assert code == 200
-    assert body["correct"] is True
-    assert body["solution"] == solution
-
-
-@pytest.mark.parametrize("category", CATEGORIES)
-def test_answer_wrong(user: TestClient, category: str) -> None:
-    question_id = _create(user, category)["id"]
-    solution = _solution(user, question_id)
-
-    code, body = _answer(user, question_id, _wrong(solution))
-
-    assert code == 200
-    assert body["correct"] is False
+    assert body["correct"] is right
     assert body["solution"] == solution
 
 

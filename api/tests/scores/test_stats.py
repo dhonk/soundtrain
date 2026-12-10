@@ -1,16 +1,19 @@
 import pytest
 
-from app.scores.stats import Stats, stats
+from app.scores.stats import stats
 
 
 @pytest.mark.parametrize(
     ("results", "expected"),
     [
-        ([], Stats(attempts=0, correct=0, streak=0, best_streak=0)),
-        ([True, True, False, True], Stats(attempts=4, correct=3, streak=1, best_streak=2)),
-        ([False, True, True, True], Stats(attempts=4, correct=3, streak=3, best_streak=3)),
-        ([True, False], Stats(attempts=2, correct=1, streak=0, best_streak=1)),
+        ([], (0, 0, 0, 0)),
+        ([True, True, False, True], (4, 3, 1, 2)),
+        ([False, True, True, True], (4, 3, 3, 3)),
+        ([True, False], (2, 1, 0, 1)),
     ],
 )
-def test_stats(results: list[bool], expected: Stats) -> None:
-    assert stats(results) == expected
+def test_stats(results: list[bool], expected: tuple[int, int, int, int]) -> None:
+    score = stats("chord", results)
+
+    assert score.category == "chord"
+    assert (score.attempts, score.correct, score.streak, score.best_streak) == expected

@@ -1,16 +1,9 @@
 from collections.abc import Iterable
-from dataclasses import dataclass
+
+from app.questions.schemas import Score
 
 
-@dataclass(frozen=True)
-class Stats:
-    attempts: int
-    correct: int
-    streak: int
-    best_streak: int
-
-
-def stats(results: Iterable[bool]) -> Stats:
+def stats(category: str, results: Iterable[bool]) -> Score:
     """Score from answer results, oldest first."""
     attempts = correct = streak = best = 0
     for ok in results:
@@ -18,4 +11,5 @@ def stats(results: Iterable[bool]) -> Stats:
         correct += ok
         streak = streak + 1 if ok else 0
         best = max(best, streak)
-    return Stats(attempts=attempts, correct=correct, streak=streak, best_streak=best)
+    fields = {"attempts": attempts, "correct": correct, "streak": streak, "best_streak": best}
+    return Score.model_validate({"category": category, **fields})

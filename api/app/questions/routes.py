@@ -7,7 +7,7 @@ from sqlmodel import col, select
 from app.auth.routes import CurrentUser, DbSession
 from app.db.models import Question, User
 from app.questions.generators import GENERATORS
-from app.questions.schemas import Answer, AnswerOut, QuestionCreate, QuestionOut, Score
+from app.questions.schemas import Answer, AnswerOut, QuestionCreate, QuestionOut
 from app.scores.stats import stats
 
 router = APIRouter(prefix="/questions")
@@ -40,10 +40,9 @@ def answer(question_id: int, body: Answer, user: CurrentUser, db: DbSession) -> 
     db.add(question)
     db.commit()
     answered = db.exec(
-        select(Question)
+        select(Question.correct)
         .where(Question.user_id == user.id, Question.category == question.category)
         .order_by(col(Question.id))
-    ).all()
-    results = stats(q.correct for q in answered if q.correct is not None)
-    score = Score.model_validate({"category": question.category, **asdict(results)})
+    )
+    score = stats(question.category, (ok for ok in answered if ok is not None))
     return AnswerOut(correct=question.correct, solution=question.solution, score=score)

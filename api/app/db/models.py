@@ -21,4 +21,4 @@ class Question(SQLModel, table=True):
     choices: list[str] = Field(sa_column=Column(JSON))
     answer_length: int
     solution: list[int] | str = Field(sa_column=Column(JSON))
-    correct: bool | None = None  # None until answered
+    correct: bool | None = None
