@@ -2,14 +2,8 @@ import random
 from collections.abc import Iterator
 from typing import get_args
 
-from app.questions.generators import (
-    GENERATORS,
-    Category,
-    chord_question,
-    harmony,
-    interval,
-    melody,
-)
+from app.questions.generators import GENERATORS, chord_question, harmony, interval, melody
+from app.questions.schemas import Category
 from app.theory.chords import QUALITY_OFFSETS
 from app.theory.pitch import C_MAJOR, MAX_PITCH, MIN_PITCH
 

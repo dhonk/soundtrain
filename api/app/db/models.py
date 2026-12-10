@@ -1,4 +1,4 @@
-from sqlmodel import Field, SQLModel
+from sqlmodel import JSON, Column, Field, SQLModel
 
 
 class User(SQLModel, table=True):
@@ -10,3 +10,15 @@ class User(SQLModel, table=True):
 class AuthSession(SQLModel, table=True):
     token: str = Field(primary_key=True)
     user_id: int = Field(foreign_key="user.id")
+
+
+class Question(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    category: str
+    play: list[list[int]] = Field(sa_column=Column(JSON))
+    shown: list[int] = Field(sa_column=Column(JSON))
+    choices: list[str] = Field(sa_column=Column(JSON))
+    answer_length: int
+    solution: list[int] | str = Field(sa_column=Column(JSON))
+    correct: bool | None = None
