@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import inspect
 
 from app.config.settings import Settings
 from app.main import create_app
@@ -60,6 +61,15 @@ def test_no_static_dir_mounts_nothing() -> None:
     client = TestClient(create_app(Settings(static_dir=None)))
 
     assert client.get("/").status_code == 404
+
+
+def test_lifespan_creates_tables() -> None:
+    app = create_app(Settings(database_url="sqlite://"))
+
+    with TestClient(app):
+        tables = inspect(app.state.engine).get_table_names()
+
+    assert {"user", "session"} <= set(tables)
 
 
 def test_missing_static_dir_mounts_nothing(tmp_path: Path) -> None:
