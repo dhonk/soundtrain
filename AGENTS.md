@@ -63,6 +63,7 @@ Run app commands from `app/` and api commands from `api/`.
   - `npm run lint` (ESLint, typescript-eslint strictTypeChecked)
   - `npm run typecheck` (`tsc -b`)
   - `npm test -- --run` (Vitest + React Testing Library, jsdom)
+  - `npm run e2e` (Playwright, Chromium; `npx playwright install chromium` once)
   - `npm run format`
   - `npm run format:check` (Prettier)
 - api (uv, Python 3.14):
