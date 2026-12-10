@@ -34,4 +34,4 @@ def test_lifespan_creates_tables(tmp_path: Path) -> None:
     with TestClient(app):
         tables = inspect(app.state.engine).get_table_names()
 
-    assert {"user", "authsession"} <= set(tables)
+    assert {"user", "authsession", "question"} <= set(tables)

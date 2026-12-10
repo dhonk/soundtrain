@@ -7,6 +7,7 @@ from sqlmodel import SQLModel
 from app.auth.routes import router as auth_router
 from app.config.settings import Settings, get_settings
 from app.db.engine import make_engine
+from app.questions.routes import router as questions_router
 
 api_router = APIRouter(prefix="/api")
 
@@ -28,6 +29,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.engine = engine
     app.include_router(api_router)
     app.include_router(auth_router, prefix="/api")
+    app.include_router(questions_router, prefix="/api")
     return app
 
 

@@ -1,12 +1,10 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from random import Random
-from typing import Literal
 
+from app.questions.schemas import Category
 from app.theory.chords import QUALITY_OFFSETS, chord
 from app.theory.pitch import C_MAJOR, MAX_PITCH, MIN_PITCH
-
-type Category = Literal["interval", "harmony", "chord", "melody"]
 
 
 @dataclass(frozen=True)
