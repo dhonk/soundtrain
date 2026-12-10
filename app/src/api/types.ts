@@ -1,0 +1,29 @@
+export type Category = 'interval' | 'harmony' | 'chord' | 'melody'
+
+export interface User {
+  id: number
+  username: string
+}
+
+export interface Question {
+  id: number
+  category: Category
+  play: number[][]
+  shown: number[]
+  choices: string[]
+  answer_length: number
+}
+
+export interface Score {
+  category: Category
+  attempts: number
+  correct: number
+  streak: number
+  best_streak: number
+}
+
+export interface AnswerResult {
+  correct: boolean
+  solution: number[] | string
+  score: Score
+}
