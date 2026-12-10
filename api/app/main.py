@@ -1,13 +1,17 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
+from sqlmodel import SQLModel
 from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.status import HTTP_404_NOT_FOUND
 
 from app.config.settings import Settings, get_settings
+from app.db.engine import make_engine
 
 api_router = APIRouter(prefix="/api")
 
@@ -31,7 +35,15 @@ def _mount_spa(app: FastAPI, static_dir: Path | None) -> None:
 
 
 def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="soundtrain-api")
+    engine = make_engine(settings.database_url)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+        SQLModel.metadata.create_all(engine)
+        yield
+
+    app = FastAPI(title="soundtrain-api", lifespan=lifespan)
+    app.state.engine = engine
     app.include_router(api_router)
     _mount_spa(app, settings.static_dir)
     return app
