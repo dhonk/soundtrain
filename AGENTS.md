@@ -49,22 +49,23 @@ AGENTS.md
 
 ## Commands
 
-TODO: fill in exact commands after scaffolding.
+Run app commands from `app/` and api commands from `api/`.
 
-- app (npm):
-  - `npm install`
+- app (npm, Node 26 from `.nvmrc`):
+  - `npm ci`
   - `npm run dev`
   - `npm run build`
-  - `npm run lint` (ESLint)
-  - `npm run format` (Prettier)
-  - `npm run typecheck` (`tsc --noEmit`)
-  - `npm test` (Vitest + React Testing Library)
-- api (uv):
+  - `npm run lint` (oxlint, from the Vite template; TODO: user deciding oxlint vs ESLint)
+  - `npm run typecheck` (`tsc -b`)
+  - `npm test -- --run` (Vitest + React Testing Library, jsdom)
+  - `npm run format`
+  - `npm run format:check` (Prettier)
+- api (uv, Python 3.14):
   - `uv sync`
-  - `uv run fastapi dev`
+  - `uv run fastapi dev` (entrypoint `app.main:app`)
   - `uv run ruff check`
-  - `uv run ruff format`
-  - `uv run pyright`
+  - `uv run ruff format --check`
+  - `uv run pyright` (strict)
   - `uv run pytest`
 
 ## Code style
