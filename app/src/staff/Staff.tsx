@@ -62,10 +62,7 @@ export function Staff({ notes, editable = [], onChange, solution = [] }: StaffPr
   const [active, setActive] = useState(0)
   const pad = solution.length ? SOLUTION_DX / 2 : 0
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN + pad
-  const shown = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
-  const label = solution.length
-    ? `${shown}. Solution: ${solution.map(pitchName).join(', ')}`
-    : shown
+  const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
     onChange?.(
       editable.map((m, j) => (j === i ? Math.min(MAX_PITCH, Math.max(MIN_PITCH, midi)) : m)),

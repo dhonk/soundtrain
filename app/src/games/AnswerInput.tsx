@@ -10,7 +10,6 @@ interface Props {
   disabled: boolean
   onSubmit: (guess: number[] | string) => void
   solution?: number[]
-  /** Replaces Submit, or follows the chord choices, once answered. */
   feedback?: ReactNode
 }
 

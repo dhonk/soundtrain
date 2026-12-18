@@ -62,12 +62,11 @@ describe('Game', () => {
   it('shows pitch names for note solutions', async () => {
     const notes: Question = { ...question, category: 'interval', shown: [60] }
     vi.mocked(createQuestion).mockResolvedValue(notes)
-    vi.mocked(answer).mockResolvedValue({ correct: true, solution: [60, 67], score })
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: [67], score })
     render(<Game category="interval" onBack={vi.fn()} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Correct')
-    expect(screen.getByText('Solution: C4, G4')).toBeInTheDocument()
-    expect(screen.getByRole('group')).toHaveAccessibleName('Staff: C4. Solution: C4, G4')
+    expect(screen.getByText('Solution: G4')).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
