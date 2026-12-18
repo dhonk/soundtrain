@@ -41,7 +41,8 @@
 
 .game__feedback [role='status'] {
   font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
 .game__verdict--correct {
