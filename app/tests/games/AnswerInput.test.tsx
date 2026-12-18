@@ -32,8 +32,35 @@ describe('AnswerInput', () => {
     expect(onSubmit).toHaveBeenCalledWith([64, 65])
   })
 
+  it('sharpens the focused note, and toggles back to natural', () => {
+    const onSubmit = renderInput(base)
+    fireEvent.focus(screen.getByRole('spinbutton', { name: /^Note 3/ }))
+    const sharp = screen.getByRole('button', { name: 'Sharp' })
+    fireEvent.click(sharp)
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(onSubmit).toHaveBeenLastCalledWith([64, 65])
+    fireEvent.click(sharp)
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(onSubmit).toHaveBeenLastCalledWith([64, 64])
+  })
+
+  it('flattens the focused note, and toggles back to natural', () => {
+    const onSubmit = renderInput(base)
+    fireEvent.focus(screen.getByRole('spinbutton', { name: /^Note 2/ }))
+    const flat = screen.getByRole('button', { name: 'Flat' })
+    fireEvent.click(flat)
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(onSubmit).toHaveBeenLastCalledWith([63, 64])
+    fireEvent.click(flat)
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(onSubmit).toHaveBeenLastCalledWith([64, 64])
+  })
+
   it('blocks submitting when disabled', () => {
     const onSubmit = renderInput(base, true)
+    for (const name of ['Flat', 'Sharp', 'Submit']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(onSubmit).not.toHaveBeenCalled()
   })
