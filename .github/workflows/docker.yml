@@ -12,9 +12,20 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  compose:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - name: App served and api reachable through nginx
+        run: |
+          curl -fsS --retry 5 --retry-all-errors localhost:8080/some/route | grep -q 'id="root"'
+          for i in $(seq 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/auth/me)
+            [ "$code" = 401 ] && exit 0
+            sleep 2
+          done
+          echo "::error::/api/auth/me returned $code, expected 401"; exit 1
+      - if: failure()
+        run: docker compose logs
