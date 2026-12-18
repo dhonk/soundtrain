@@ -35,6 +35,8 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
   `answer_length` is how many notes to place (0 for chord).
 - `POST /questions/{id}/answer` `{guess: int[] | str}` → 200
   `{correct: bool, solution: int[] | str, score: Score}`. 404 if not the user's; 409 if answered.
+- `GET /leaderboard` → 200 `{username, correct}[]`: top 10 users by total correct answers.
+  401 if signed out.
 - `GET /scores` → 200 `Score[]`, one per category.
   `Score`: `{category, attempts, correct, streak, best_streak}`.
 
@@ -84,6 +86,13 @@ app/src/styles/      tokens.css, global.css
 | 6.11 | `App`: auth gate + screen switching                                 | `feat/app-wiring`    | done   |
 | 6.12 | e2e: sign in and answer each category (API mocked via `page.route`) | `test/e2e-flows`     | done   |
 
+## Phase 8: leaderboard
+
+| #   | Step                                         | Branch                 | Status |
+|-----|----------------------------------------------|------------------------|--------|
+| 8.1 | api: `GET /leaderboard`                      | `feat/api-leaderboard` | wip    |
+| 8.2 | app: leaderboard card on Home                | `feat/app-leaderboard` | wip    |
+
 ## Phase 7: containers
 
 nginx serves `app/dist` and proxies `/api` to the api container; FastAPI serves only `/api`.
@@ -102,4 +111,4 @@ Phase 1 steps 1.1–1.2, CI (app, api, e2e), api settings, `/api` prefix.
 
 ## Later
 
-Levels and difficulty, more chord types, leaderboard, hosting.
+Levels and difficulty, more chord types, hosting.
