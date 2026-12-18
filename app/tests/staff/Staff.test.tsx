@@ -77,3 +77,13 @@ describe('Staff editable notes', () => {
     expect(onChange).toHaveBeenLastCalledWith([64, 72])
   })
 })
+
+describe('Staff solution', () => {
+  it('marks wrong notes and overlays the solution at the same x', () => {
+    const { container } = render(<Staff notes={[]} editable={[64, 67]} solution={[65, 67]} />)
+    const xs = [...container.querySelectorAll('.staff__head')].map((h) => h.getAttribute('cx'))
+    expect(xs.slice(2)).toEqual(xs.slice(0, 2))
+    const wrong = screen.getAllByRole('spinbutton').map((n) => n.matches('.staff__note--wrong'))
+    expect(wrong).toEqual([true, false])
+  })
+})

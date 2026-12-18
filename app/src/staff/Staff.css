@@ -43,3 +43,7 @@
 .staff__note--solution {
   color: var(--color-success);
 }
+
+.staff__note--wrong {
+  color: var(--color-error);
+}
