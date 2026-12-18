@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Question } from '@/api/types.ts'
 import { CHORD_LABELS } from '@/games/labels.ts'
 import { Staff } from '@/staff/Staff.tsx'
@@ -9,9 +9,11 @@ interface Props {
   question: Question
   disabled: boolean
   onSubmit: (guess: number[] | string) => void
+  solution?: number[]
+  feedback?: ReactNode
 }
 
-function StaffAnswer({ question, disabled, onSubmit }: Props) {
+function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: Props) {
   const start = question.shown.at(-1) ?? 60
   const [guess, setGuess] = useState(() => Array<number>(question.answer_length).fill(start))
   return (
@@ -19,39 +21,45 @@ function StaffAnswer({ question, disabled, onSubmit }: Props) {
       <Staff
         notes={question.shown}
         editable={guess}
+        solution={solution}
         onChange={(next) => {
           if (!disabled) setGuess(next)
         }}
       />
-      <Button
-        disabled={disabled}
-        onClick={() => {
-          onSubmit(guess)
-        }}
-      >
-        Submit
-      </Button>
+      {feedback ?? (
+        <Button
+          disabled={disabled}
+          onClick={() => {
+            onSubmit(guess)
+          }}
+        >
+          Submit
+        </Button>
+      )}
     </div>
   )
 }
 
 /** Answer controls for a question: chord choices, or editable staff notes. */
 export function AnswerInput(props: Props) {
-  const { question, disabled, onSubmit } = props
+  const { question, disabled, onSubmit, feedback } = props
   if (question.category !== 'chord') return <StaffAnswer key={question.id} {...props} />
   return (
-    <div className="answer">
-      {question.choices.map((c) => (
-        <Button
-          key={c}
-          disabled={disabled}
-          onClick={() => {
-            onSubmit(c)
-          }}
-        >
-          {CHORD_LABELS[c] ?? c}
-        </Button>
-      ))}
-    </div>
+    <>
+      <div className="answer">
+        {question.choices.map((c) => (
+          <Button
+            key={c}
+            disabled={disabled}
+            onClick={() => {
+              onSubmit(c)
+            }}
+          >
+            {CHORD_LABELS[c] ?? c}
+          </Button>
+        ))}
+      </div>
+      {feedback}
+    </>
   )
 }

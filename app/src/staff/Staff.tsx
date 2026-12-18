@@ -16,6 +16,7 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
+const SOLUTION_DX = 28
 
 function Note({ midi, x }: { midi: Midi; x: number }) {
   const y = stepY(staffStep(midi))
@@ -53,11 +54,14 @@ interface StaffProps {
   /** Notes the user edits, drawn after `notes`; clamped to C4..C5. */
   editable?: Midi[]
   onChange?: (next: Midi[]) => void
+  /** Correct notes, drawn over the editable ones, or beside them where they differ. */
+  solution?: Midi[]
 }
 
-export function Staff({ notes, editable = [], onChange }: StaffProps) {
+export function Staff({ notes, editable = [], onChange, solution = [] }: StaffProps) {
   const [active, setActive] = useState(0)
-  const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
+  const pad = solution.length ? SOLUTION_DX / 2 : 0
+  const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN + pad
   const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
     onChange?.(
@@ -113,6 +117,14 @@ export function Staff({ notes, editable = [], onChange }: StaffProps) {
           }}
         >
           <Note midi={midi} x={noteX(notes.length + i)} />
+        </g>
+      ))}
+      {solution.map((midi, i) => (
+        <g key={`s${String(i)}`} className="staff__note--solution">
+          <Note
+            midi={midi}
+            x={noteX(notes.length + i) + (midi === editable[i] ? 0 : SOLUTION_DX)}
+          />
         </g>
       ))}
     </svg>

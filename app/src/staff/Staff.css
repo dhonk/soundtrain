@@ -39,3 +39,7 @@
   stroke: var(--color-accent-hover);
   stroke-width: 3;
 }
+
+.staff__note--solution {
+  color: var(--color-success);
+}
