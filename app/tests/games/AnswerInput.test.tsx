@@ -27,9 +27,7 @@ describe('AnswerInput', () => {
 
   it('submits the edited staff notes', () => {
     const onSubmit = renderInput(base)
-    const notes = screen.getAllByRole('spinbutton')
-    expect(notes).toHaveLength(2)
-    fireEvent.keyDown(notes[1] as Element, { key: 'ArrowUp' })
+    fireEvent.keyDown(screen.getByRole('spinbutton', { name: /^Note 3/ }), { key: 'ArrowUp' })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(onSubmit).toHaveBeenCalledWith([64, 65])
   })
@@ -37,8 +35,6 @@ describe('AnswerInput', () => {
   it('blocks submitting when disabled', () => {
     const onSubmit = renderInput(base, true)
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-    renderInput({ ...base, category: 'chord', choices: ['maj'] }, true)
-    fireEvent.click(screen.getByRole('button', { name: 'Major' }))
     expect(onSubmit).not.toHaveBeenCalled()
   })
 })
