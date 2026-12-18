@@ -77,3 +77,14 @@ describe('Staff editable notes', () => {
     expect(onChange).toHaveBeenLastCalledWith([64, 72])
   })
 })
+
+describe('Staff solution', () => {
+  it('marks wrong notes and overlays the solution at the same x', () => {
+    const { container } = render(<Staff notes={[60]} editable={[64, 67]} solution={[65, 67]} />)
+    const cx = (s: string) =>
+      [...container.querySelectorAll(`${s} .staff__head`)].map((h) => h.getAttribute('cx'))
+    expect(container.querySelectorAll('.staff__note--wrong')).toHaveLength(1)
+    expect(cx('.staff__note--wrong')).toEqual(cx('.staff__note--solution').slice(0, 1))
+    expect(cx('.staff__note--solution')).toEqual(cx('.staff__note--editable'))
+  })
+})

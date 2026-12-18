@@ -16,7 +16,6 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
-const SOLUTION_DX = 28
 
 function Note({ midi, x }: { midi: Midi; x: number }) {
   const y = stepY(staffStep(midi))
@@ -56,14 +55,13 @@ interface StaffProps {
   onChange?: (next: Midi[]) => void
   /** Called with the index of the editable note that gains focus. */
   onActive?: (i: number) => void
-  /** Correct notes, drawn over the editable ones, or beside them where they differ. */
+  /** Correct notes, overlaid on the editable ones; differing editable notes turn red. */
   solution?: Midi[]
 }
 
 export function Staff({ notes, editable = [], onChange, onActive, solution = [] }: StaffProps) {
   const [active, setActive] = useState(0)
-  const pad = solution.length ? SOLUTION_DX / 2 : 0
-  const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN + pad
+  const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
   const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
     onChange?.(
@@ -101,7 +99,9 @@ export function Staff({ notes, editable = [], onChange, onActive, solution = [] 
       {editable.map((midi, i) => (
         <g
           key={`e${String(i)}`}
-          className="staff__note--editable"
+          className={`staff__note--editable${
+            solution.length && midi !== solution[i] ? ' staff__note--wrong' : ''
+          }`}
           tabIndex={0}
           role="spinbutton"
           aria-label={`Note ${String(notes.length + i + 1)}: ${pitchName(midi)}`}
@@ -124,10 +124,7 @@ export function Staff({ notes, editable = [], onChange, onActive, solution = [] 
       ))}
       {solution.map((midi, i) => (
         <g key={`s${String(i)}`} className="staff__note--solution">
-          <Note
-            midi={midi}
-            x={noteX(notes.length + i) + (midi === editable[i] ? 0 : SOLUTION_DX)}
-          />
+          <Note midi={midi} x={noteX(notes.length + i)} />
         </g>
       ))}
     </svg>
