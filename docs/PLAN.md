@@ -90,8 +90,8 @@ app/src/styles/      tokens.css, global.css
 
 | #   | Step                                         | Branch                 | Status |
 |-----|----------------------------------------------|------------------------|--------|
-| 8.1 | api: `GET /leaderboard`                      | `feat/api-leaderboard` | wip    |
-| 8.2 | app: leaderboard card on Home                | `feat/app-leaderboard` | wip    |
+| 8.1 | api: `GET /leaderboard`                      | `feat/api-leaderboard` | done   |
+| 8.2 | app: leaderboard card on Home                | `feat/app-leaderboard` | done   |
 
 ## Phase 7: containers
 
