@@ -32,9 +32,20 @@ describe('AnswerInput', () => {
     expect(onSubmit).toHaveBeenCalledWith([64, 65])
   })
 
-  it('blocks submitting when disabled', () => {
-    const onSubmit = renderInput(base, true)
+  it('flats and sharps only the focused note', () => {
+    const onSubmit = renderInput(base)
+    fireEvent.focus(screen.getByRole('spinbutton', { name: /^Note 2/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Flat' }))
+    fireEvent.focus(screen.getByRole('spinbutton', { name: /^Note 3/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sharp' }))
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onSubmit).toHaveBeenCalledWith([63, 65])
+  })
+
+  it('blocks submitting when disabled', () => {
+    renderInput(base, true)
+    for (const name of ['Flat', 'Sharp', 'Submit']) {
+      expect(screen.getByRole('button', { name })).toBeDisabled()
+    }
   })
 })

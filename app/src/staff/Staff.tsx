@@ -54,11 +54,13 @@ interface StaffProps {
   /** Notes the user edits, drawn after `notes`; clamped to C4..C5. */
   editable?: Midi[]
   onChange?: (next: Midi[]) => void
+  /** Called with the index of the editable note that gains focus. */
+  onActive?: (i: number) => void
   /** Correct notes, drawn over the editable ones, or beside them where they differ. */
   solution?: Midi[]
 }
 
-export function Staff({ notes, editable = [], onChange, solution = [] }: StaffProps) {
+export function Staff({ notes, editable = [], onChange, onActive, solution = [] }: StaffProps) {
   const [active, setActive] = useState(0)
   const pad = solution.length ? SOLUTION_DX / 2 : 0
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN + pad
@@ -109,6 +111,7 @@ export function Staff({ notes, editable = [], onChange, solution = [] }: StaffPr
           aria-valuetext={pitchName(midi)}
           onFocus={() => {
             setActive(i)
+            onActive?.(i)
           }}
           onKeyDown={(e) => {
             if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
