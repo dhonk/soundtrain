@@ -59,3 +59,12 @@
 .game__next {
   align-self: flex-end;
 }
+
+.game__replay {
+  padding: var(--space-2);
+}
+
+.game__replay svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}

@@ -106,11 +106,21 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         <Card className="game__card">
           <Button
             variant="ghost"
+            className="game__replay"
+            aria-label="Replay"
             onClick={() => {
               playQuestion(state.question)
             }}
           >
-            Replay
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 6a7 7 0 1 1-6.76 8.81"
+                fill="none"
+                stroke="currentcolor"
+                strokeWidth="3"
+              />
+              <path d="M7.5 6 13 2v8z" fill="currentcolor" />
+            </svg>
           </Button>
           <AnswerInput
             question={state.question}
