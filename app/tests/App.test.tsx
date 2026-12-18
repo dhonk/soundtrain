@@ -8,6 +8,7 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   me: vi.fn(),
   logout: vi.fn().mockResolvedValue(undefined),
   scores: vi.fn().mockResolvedValue([]),
+  leaderboard: vi.fn().mockResolvedValue([]),
 }))
 
 const user = { id: 1, username: 'ada' }
