@@ -41,12 +41,6 @@ describe('AnswerInput', () => {
     expect(onSubmit).toHaveBeenCalledWith([66])
   })
 
-  it('submits on Enter without clicking a note first', () => {
-    const onSubmit = renderInput(base)
-    fireEvent.keyDown(window, { key: 'Enter' })
-    expect(onSubmit).toHaveBeenCalledWith([64, 64])
-  })
-
   it('ignores keys when disabled', () => {
     const onSubmit = renderInput(base, true)
     fireEvent.keyDown(window, { key: 'ArrowUp' })

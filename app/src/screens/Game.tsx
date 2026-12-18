@@ -20,11 +20,6 @@ const playQuestion = (question: Question) => {
   play(question.play).catch(console.error)
 }
 
-const HELP = {
-  chord: 'Pick the chord · Enter next',
-  staff: '↑↓ move note · ←→ flat/sharp · Tab next note · Enter submit / next',
-}
-
 function Feedback({ result, onNext }: { result: AnswerResult; onNext: () => void }) {
   const { correct, solution } = result
   return (
@@ -38,7 +33,7 @@ function Feedback({ result, onNext }: { result: AnswerResult; onNext: () => void
           ? (CHORD_LABELS[solution] ?? solution)
           : solution.map(pitchName).join(', ')}
       </p>
-      <Button className="game__icon" aria-label="Next" onClick={onNext}>
+      <Button className="game__icon" aria-label="Next" autoFocus onClick={onNext}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12h11" fill="none" stroke="currentcolor" strokeWidth="3" />
           <path d="M13 5l8 7-8 7z" fill="currentcolor" />
@@ -82,19 +77,6 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     setState({ status: 'loading' })
     setRound((r) => r + 1)
   }
-
-  useEffect(() => {
-    if (state.status !== 'answered') return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter') return
-      e.preventDefault()
-      next()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-    }
-  })
 
   const submit = (question: Question, guess: number[] | string) => {
     setState({ status: 'asking', question, submitting: true })
@@ -170,7 +152,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
           />
         </Card>
       )}
-      <p className="game__help">{category === 'chord' ? HELP.chord : HELP.staff}</p>
+      <p className="game__help">
+        {category === 'chord'
+          ? 'Pick the chord · Enter next'
+          : '↑↓ move note · ←→ flat/sharp · Tab next note · Enter submit / next'}
+      </p>
     </section>
   )
 }
