@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { answer, createQuestion } from '@/api/client.ts'
 import type { Question } from '@/api/types.ts'
-import { play } from '@/audio/player.ts'
+import { play, playFeedback } from '@/audio/player.ts'
 import { Game } from '@/screens/Game.tsx'
 
 vi.mock('@/api/client.ts', () => ({ createQuestion: vi.fn(), answer: vi.fn() }))
-vi.mock('@/audio/player.ts', () => ({ play: vi.fn() }))
+vi.mock('@/audio/player.ts', () => ({ play: vi.fn(), playFeedback: vi.fn() }))
 
 const question: Question = {
   id: 7,
@@ -22,6 +22,7 @@ describe('Game', () => {
   beforeEach(() => {
     vi.mocked(createQuestion).mockReset().mockResolvedValue(question)
     vi.mocked(play).mockReset().mockResolvedValue()
+    vi.mocked(playFeedback).mockReset().mockResolvedValue()
     vi.mocked(answer).mockReset()
   })
 
@@ -48,6 +49,14 @@ describe('Game', () => {
     expect(screen.getByText('Solution: Major')).toBeInTheDocument()
     expect(screen.getByText('75%')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Major' })).toBeDisabled()
+  })
+
+  it('plays feedback for the result', async () => {
+    vi.mocked(answer).mockResolvedValue({ correct: false, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Minor' }))
+    await screen.findByRole('status')
+    expect(playFeedback).toHaveBeenCalledWith(false)
   })
 
   it('shows pitch names for note solutions', async () => {

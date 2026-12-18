@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { answer, createQuestion } from '@/api/client.ts'
 import type { AnswerResult, Category, Question } from '@/api/types.ts'
-import { play } from '@/audio/player.ts'
+import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
 import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
 import { pitchName } from '@/music/pitch.ts'
@@ -74,6 +74,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     answer(question.id, guess).then(
       (result) => {
         setState({ status: 'answered', question, result })
+        playFeedback(result.correct).catch(console.error)
       },
       (error: unknown) => {
         console.error(error)
