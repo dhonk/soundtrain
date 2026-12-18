@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import type { Question } from '@/api/types.ts'
 import { CHORD_LABELS } from '@/games/labels.ts'
 import { MAX_PITCH, MIN_PITCH } from '@/music/pitch.ts'
-import { isSharp } from '@/staff/layout.ts'
 import { Staff } from '@/staff/Staff.tsx'
 import { Button } from '@/ui/Button.tsx'
 import './AnswerInput.css'
@@ -18,15 +17,10 @@ interface Props {
 function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: Props) {
   const start = question.shown.at(-1) ?? 60
   const [guess, setGuess] = useState(() => Array<number>(question.answer_length).fill(start))
-  const [acc, setAcc] = useState(() => Array<number>(question.answer_length).fill(0))
   const [active, setActive] = useState(0)
-  const accidental = (shift: number) => {
-    const g = guess[active] ?? start
-    const natural = acc[active] ? g - (acc[active] ?? 0) : g - Number(isSharp(g))
-    const target = acc[active] === shift ? natural : natural + shift
-    const next = Math.min(MAX_PITCH, Math.max(MIN_PITCH, target))
-    setGuess(guess.map((m, i) => (i === active ? next : m)))
-    setAcc(acc.map((a, i) => (i === active ? next - natural : a)))
+  const shift = (by: number) => {
+    const next = (m: number) => Math.min(MAX_PITCH, Math.max(MIN_PITCH, m + by))
+    setGuess(guess.map((m, i) => (i === active ? next(m) : m)))
   }
   return (
     <div className="answer">
@@ -35,9 +29,7 @@ function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: 
         editable={guess}
         solution={solution}
         onChange={(next) => {
-          if (disabled) return
-          setAcc(acc.map((a, i) => (next[i] === guess[i] ? a : 0)))
-          setGuess(next)
+          if (!disabled) setGuess(next)
         }}
         onActive={setActive}
       />
@@ -50,7 +42,7 @@ function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: 
               aria-label={name}
               disabled={disabled}
               onClick={() => {
-                accidental(i ? 1 : -1)
+                shift(i ? 1 : -1)
               }}
             >
               {i ? '♯' : '♭'}
