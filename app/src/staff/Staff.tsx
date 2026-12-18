@@ -16,6 +16,9 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
+const CLEF_PATH =
+  'M19 132 C19 142 33 142 32 130 L26 46 C26 36 38 38 36 50 C34 62 12 72 12 92 ' +
+  'C12 108 26 112 34 108 C44 102 42 88 32 86 C22 84 18 94 24 100'
 
 function Note({ midi, x }: { midi: Midi; x: number }) {
   const y = stepY(staffStep(midi))
@@ -90,9 +93,7 @@ export function Staff({ notes, editable = [], onChange, onActive, solution = [] 
           y2={stepY(step)}
         />
       ))}
-      <text className="staff__clef" x={MARGIN + 2} y={stepY(-2.4)}>
-        𝄞
-      </text>
+      <path className="staff__clef" d={CLEF_PATH} />
       {notes.map((midi, i) => (
         <Note key={i} midi={midi} x={noteX(i)} />
       ))}
