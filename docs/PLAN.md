@@ -65,7 +65,7 @@ app/src/styles/      tokens.css, global.css
 | 5.3  | `auth`: passwords + register/login/logout/me + current-user dep          | `feat/api-auth`       | done   |
 | 5.4  | `questions`: 4 generators (pure, rng injected)                           | `feat/api-generators` | done   |
 | 5.5  | `questions`: `Question` table + create/answer routes                     | `feat/api-questions`  | done   |
-| 5.6  | `scores`: `GET /scores`                                                  | `feat/api-scores`     | wip    |
+| 5.6  | `scores`: `GET /scores`                                                  | `feat/api-scores`     | done   |
 
 ## Phase 6: app
 
@@ -76,13 +76,13 @@ app/src/styles/      tokens.css, global.css
 | 6.3  | `audio/player`: play `int[][]` groups (untested, stubbed elsewhere) | `feat/app-audio`     | done   |
 | 6.4  | `staff/layout`: MIDI → staff step, sharp flag, ledger lines         | `feat/staff-layout`  | done   |
 | 6.5  | `staff/Staff`: SVG clef, lines, shown notes                         | `feat/staff`         | done   |
-| 6.6  | `staff/Staff`: editable notes (click/drag, arrow keys, Tab)         | `feat/staff-input`   | wip    |
+| 6.6  | `staff/Staff`: editable notes (click, arrow keys, Tab)              | `feat/staff-input`   | done   |
 | 6.7  | `screens/Auth`: sign in / register                                  | `feat/screen-auth`   | done   |
 | 6.8  | `screens/Home`: category cards with scores                          | `feat/screen-home`   | done   |
-| 6.9  | `screens/Game`: load, play/replay, submit, feedback, next           | `feat/screen-game`   | todo   |
-| 6.10 | `games`: staff input (interval, harmony, melody), chord choices     | `feat/games`         | todo   |
-| 6.11 | `App`: auth gate + screen switching                                 | `feat/app-wiring`    | todo   |
-| 6.12 | e2e: sign in and answer each category (API mocked via `page.route`) | `test/e2e-flows`     | todo   |
+| 6.9  | `screens/Game`: load, play/replay, submit, feedback, next           | `feat/screen-game`   | done   |
+| 6.10 | `games`: staff input (interval, harmony, melody), chord choices     | `feat/games`         | done   |
+| 6.11 | `App`: auth gate + screen switching                                 | `feat/app-wiring`    | done   |
+| 6.12 | e2e: sign in and answer each category (API mocked via `page.route`) | `test/e2e-flows`     | done   |
 
 ## Phase 7: containers
 
