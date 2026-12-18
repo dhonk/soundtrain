@@ -7,14 +7,10 @@ from sqlalchemy import Engine
 from sqlmodel import Session
 
 from app.db.models import Question
+from tests.conftest import sign_in
 
 QUESTIONS = "/api/questions"
 CATEGORIES = ["interval", "harmony", "chord", "melody"]
-
-
-def _sign_in(client: TestClient, username: str = "ann") -> None:
-    response = client.post("/api/auth/register", json={"username": username, "password": "x" * 8})
-    assert response.status_code == 201
 
 
 def _create(client: TestClient, category: str = "interval") -> dict[str, Any]:
@@ -44,7 +40,7 @@ def _wrong(solution: list[int] | str) -> list[int] | str:
 
 @pytest.fixture
 def user(client: TestClient) -> TestClient:
-    _sign_in(client)
+    sign_in(client)
     return client
 
 
@@ -103,7 +99,7 @@ def test_malformed_guess_is_422_and_keeps_question(
 
 def test_answer_other_users_question_is_404(user: TestClient) -> None:
     question_id = _create(user)["id"]
-    _sign_in(user, "bob")
+    sign_in(user, "bob")
 
     assert _answer(user, question_id, [60])[0] == 404
     assert _answer(user, 999, [60])[0] == 404
