@@ -9,9 +9,10 @@ interface Props {
   question: Question
   disabled: boolean
   onSubmit: (guess: number[] | string) => void
+  solution?: number[]
 }
 
-function StaffAnswer({ question, disabled, onSubmit }: Props) {
+function StaffAnswer({ question, disabled, onSubmit, solution = [] }: Props) {
   const start = question.shown.at(-1) ?? 60
   const [guess, setGuess] = useState(() => Array<number>(question.answer_length).fill(start))
   return (
@@ -19,6 +20,7 @@ function StaffAnswer({ question, disabled, onSubmit }: Props) {
       <Staff
         notes={question.shown}
         editable={guess}
+        solution={solution}
         onChange={(next) => {
           if (!disabled) setGuess(next)
         }}

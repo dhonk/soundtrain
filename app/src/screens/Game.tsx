@@ -5,7 +5,6 @@ import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
 import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
 import { pitchName } from '@/music/pitch.ts'
-import { Staff } from '@/staff/Staff.tsx'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Stats } from '@/ui/Stats.tsx'
@@ -33,14 +32,12 @@ function Feedback({ result }: { result: AnswerResult }) {
       <p role="status" className={correct ? 'game__verdict--correct' : 'game__verdict--wrong'}>
         {correct ? 'Correct!' : 'Incorrect'}
       </p>
-      {typeof solution === 'string' ? (
-        <p>Solution: {CHORD_LABELS[solution] ?? solution}</p>
-      ) : (
-        <>
-          <p>Solution: {solution.map(pitchName).join(', ')}</p>
-          <Staff notes={solution} />
-        </>
-      )}
+      <p>
+        Solution:{' '}
+        {typeof solution === 'string'
+          ? (CHORD_LABELS[solution] ?? solution)
+          : solution.map(pitchName).join(', ')}
+      </p>
       <Stats className="game__stats" stats={stats} />
     </div>
   )
@@ -105,6 +102,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
           </Button>
           <AnswerInput
             question={state.question}
+            solution={
+              state.status === 'answered' && Array.isArray(state.result.solution)
+                ? state.result.solution
+                : []
+            }
             disabled={state.status === 'answered' || state.submitting}
             onSubmit={(guess) => {
               submit(state.question, guess)

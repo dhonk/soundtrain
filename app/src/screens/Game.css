@@ -24,9 +24,10 @@
 
 .game__feedback {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-6);
   text-align: center;
 }
 
@@ -48,7 +49,7 @@
 }
 
 .game__stats {
-  margin: var(--space-2) 0 0;
+  margin: 0;
 }
 
 .game__next {

@@ -67,6 +67,8 @@ describe('Game', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Correct')
     expect(screen.getByText('Solution: C4, G4')).toBeInTheDocument()
+    expect(screen.getByRole('group')).toHaveAccessibleName('Staff: C4. Solution: C4, G4')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('fetches a new question on Next', async () => {

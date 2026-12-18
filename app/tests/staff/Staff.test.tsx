@@ -39,6 +39,11 @@ describe('Staff', () => {
     expect(renderStaff([60, 61, 72]).svg).toHaveAccessibleName('Staff: C4, C#4, C5')
     expect(renderStaff([]).svg).toHaveAccessibleName('Empty staff')
   })
+
+  it('names the solution notes when given', () => {
+    render(<Staff notes={[60]} editable={[62, 62]} solution={[64, 67]} />)
+    expect(screen.getByRole('group')).toHaveAccessibleName('Staff: C4. Solution: E4, G4')
+  })
 })
 
 function renderEditable(editable: number[]) {

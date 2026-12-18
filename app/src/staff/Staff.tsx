@@ -53,12 +53,17 @@ interface StaffProps {
   /** Notes the user edits, drawn after `notes`; clamped to C4..C5. */
   editable?: Midi[]
   onChange?: (next: Midi[]) => void
+  /** Correct notes, drawn over the editable ones. */
+  solution?: Midi[]
 }
 
-export function Staff({ notes, editable = [], onChange }: StaffProps) {
+export function Staff({ notes, editable = [], onChange, solution = [] }: StaffProps) {
   const [active, setActive] = useState(0)
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
-  const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
+  const shown = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
+  const label = solution.length
+    ? `${shown}. Solution: ${solution.map(pitchName).join(', ')}`
+    : shown
   const set = (i: number, midi: Midi) => {
     onChange?.(
       editable.map((m, j) => (j === i ? Math.min(MAX_PITCH, Math.max(MIN_PITCH, midi)) : m)),
@@ -112,6 +117,11 @@ export function Staff({ notes, editable = [], onChange }: StaffProps) {
             set(i, midi + (e.key === 'ArrowUp' ? 1 : -1))
           }}
         >
+          <Note midi={midi} x={noteX(notes.length + i)} />
+        </g>
+      ))}
+      {solution.map((midi, i) => (
+        <g key={`s${String(i)}`} className="staff__note--solution">
           <Note midi={midi} x={noteX(notes.length + i)} />
         </g>
       ))}
