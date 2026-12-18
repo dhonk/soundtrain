@@ -27,36 +27,14 @@ async function mockApi(route: Route): Promise<void> {
   }
   if (path === '/api/questions/1/answer') {
     const { guess } = request.postDataJSON() as { guess: AnswerResult['solution'] }
-    const score: Score = {
-      category: 'interval',
-      attempts: 1,
-      correct: 1,
-      streak: 1,
-      best_streak: 1,
-    }
+    const score: Score = { category: 'chord', attempts: 1, correct: 1, streak: 1, best_streak: 1 }
     return json({ correct: true, solution: guess, score } satisfies AnswerResult)
   }
   return json({ detail: 'Not found' }, 404)
 }
 
 test('signs in and answers each category', async ({ page }) => {
-  await page.addInitScript(() => {
-    const node = () => ({
-      gain: { setValueAtTime: () => null, linearRampToValueAtTime: () => null },
-      frequency: {},
-      connect: () => null,
-      start: () => null,
-      stop: () => null,
-    })
-    class FakeAudioContext {
-      currentTime = 0
-      destination = {}
-      resume = () => Promise.resolve()
-      createGain = node
-      createOscillator = node
-    }
-    Object.assign(globalThis, { AudioContext: FakeAudioContext })
-  })
+  await page.addInitScript(() => Object.assign(globalThis, { AudioContext: undefined }))
   await page.route('**/api/**', mockApi)
   await page.goto('/')
 
