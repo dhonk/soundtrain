@@ -30,10 +30,6 @@
   font-size: 86px;
 }
 
-.staff:has(.staff__note--editable) {
-  cursor: pointer;
-}
-
 .staff__note--editable {
   color: var(--color-accent);
   outline: none;

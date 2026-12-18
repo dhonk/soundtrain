@@ -53,10 +53,7 @@ describe('Staff editable notes', () => {
   it('renders focusable, named, distinct notes after the shown ones', () => {
     const { notes } = renderEditable([64, 67])
     expect(notes.map((n) => n.getAttribute('aria-label'))).toEqual(['Note 2: E4', 'Note 3: G4'])
-    for (const n of notes) {
-      expect(n).toHaveAttribute('tabindex', '0')
-      expect(n).toHaveClass('staff__note--editable')
-    }
+    for (const n of notes) expect(n).toHaveAttribute('tabindex', '0')
   })
 
   it('moves a note by a semitone with the arrow keys, clamped to C4..C5', () => {

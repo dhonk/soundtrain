@@ -16,9 +16,6 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
-const KEY_STEP: Partial<Record<string, number>> = { ArrowUp: 1, ArrowDown: -1 }
-
-const clamp = (midi: Midi) => Math.min(MAX_PITCH, Math.max(MIN_PITCH, midi))
 
 function Note({ midi, x }: { midi: Midi; x: number }) {
   const y = stepY(staffStep(midi))
@@ -63,7 +60,9 @@ export function Staff({ notes, editable = [], onChange }: StaffProps) {
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
   const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
-    onChange?.(editable.map((m, j) => (j === i ? clamp(midi) : m)))
+    onChange?.(
+      editable.map((m, j) => (j === i ? Math.min(MAX_PITCH, Math.max(MIN_PITCH, midi)) : m)),
+    )
   }
   const handleClick = (e: MouseEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -108,10 +107,9 @@ export function Staff({ notes, editable = [], onChange }: StaffProps) {
             setActive(i)
           }}
           onKeyDown={(e) => {
-            const delta = KEY_STEP[e.key]
-            if (delta === undefined) return
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
             e.preventDefault()
-            set(i, midi + delta)
+            set(i, midi + (e.key === 'ArrowUp' ? 1 : -1))
           }}
         >
           <Note midi={midi} x={noteX(notes.length + i)} />
