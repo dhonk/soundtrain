@@ -1,0 +1,16 @@
+.stats {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.stats dt {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}

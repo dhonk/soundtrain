@@ -29,21 +29,7 @@
 }
 
 .home__stats {
-  display: flex;
-  gap: var(--space-6);
   margin: 0 0 var(--space-6);
-}
-
-.home__stats dt {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-}
-
-.home__stats dd {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
 }
 
 .home__play {
