@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { answer, createQuestion } from '@/api/client.ts'
-import type { AnswerResult, Category, Question } from '@/api/types.ts'
+import { answer, createQuestion, scores } from '@/api/client.ts'
+import type { AnswerResult, Category, Question, Score } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
 import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
@@ -21,12 +21,7 @@ const playQuestion = (question: Question) => {
 }
 
 function Feedback({ result }: { result: AnswerResult }) {
-  const { correct, solution, score } = result
-  const stats = [
-    ['Streak', score.streak],
-    ['Best', score.best_streak],
-    ['Accuracy', accuracy(score)],
-  ] as const
+  const { correct, solution } = result
   return (
     <div className="game__feedback">
       <p role="status" className={correct ? 'game__verdict--correct' : 'game__verdict--wrong'}>
@@ -38,7 +33,6 @@ function Feedback({ result }: { result: AnswerResult }) {
           ? (CHORD_LABELS[solution] ?? solution)
           : solution.map(pitchName).join(', ')}
       </p>
-      <Stats className="game__stats" stats={stats} />
     </div>
   )
 }
@@ -47,6 +41,13 @@ function Feedback({ result }: { result: AnswerResult }) {
 export function Game({ category, onBack }: { category: Category; onBack: () => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [round, setRound] = useState(0)
+  const [score, setScore] = useState<Score>()
+
+  useEffect(() => {
+    scores().then((all) => {
+      setScore(all.find((s) => s.category === category))
+    }, console.error)
+  }, [category])
 
   useEffect(() => {
     let cancelled = false
@@ -71,6 +72,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     answer(question.id, guess).then(
       (result) => {
         setState({ status: 'answered', question, result })
+        setScore(result.score)
         playFeedback(result.correct).catch(console.error)
       },
       (error: unknown) => {
@@ -87,6 +89,16 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
           Back
         </Button>
         <h2>{TITLES[category]}</h2>
+        {score && (
+          <Stats
+            className="game__stats"
+            stats={[
+              ['Streak', score.streak],
+              ['Best', score.best_streak],
+              ['Accuracy', accuracy(score)],
+            ]}
+          />
+        )}
       </header>
       {state.status === 'loading' && <p role="status">Loading question…</p>}
       {state.status === 'error' && <p role="alert">Something went wrong. Try again.</p>}

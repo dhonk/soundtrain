@@ -1,11 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { answer, createQuestion } from '@/api/client.ts'
+import { answer, createQuestion, scores } from '@/api/client.ts'
 import type { Question } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { Game } from '@/screens/Game.tsx'
 
-vi.mock('@/api/client.ts', () => ({ createQuestion: vi.fn(), answer: vi.fn() }))
+vi.mock('@/api/client.ts', () => ({
+  createQuestion: vi.fn(),
+  answer: vi.fn(),
+  scores: vi.fn(),
+}))
 vi.mock('@/audio/player.ts', () => ({ play: vi.fn(), playFeedback: vi.fn() }))
 
 const question: Question = {
@@ -24,6 +28,9 @@ describe('Game', () => {
     vi.mocked(play).mockReset().mockResolvedValue()
     vi.mocked(playFeedback).mockReset().mockResolvedValue()
     vi.mocked(answer).mockReset()
+    vi.mocked(scores)
+      .mockReset()
+      .mockResolvedValue([{ ...score, streak: 5, best_streak: 9 }])
   })
 
   it('loads a question and plays it', async () => {
@@ -40,6 +47,23 @@ describe('Game', () => {
     expect(play).toHaveBeenCalledTimes(2)
   })
 
+  it('shows the category score before answering', async () => {
+    render(<Game category="chord" onBack={vi.fn()} />)
+    expect(await screen.findByText('9')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
+    expect(screen.getByText('75%')).toBeInTheDocument()
+  })
+
+  it('shows no stats when scores fail', async () => {
+    vi.mocked(scores).mockRejectedValue(new Error('boom'))
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render(<Game category="chord" onBack={vi.fn()} />)
+    await screen.findByRole('button', { name: 'Major' })
+    expect(logged).toHaveBeenCalled()
+    expect(screen.queryByText('Streak')).not.toBeInTheDocument()
+    logged.mockRestore()
+  })
+
   it('shows verdict, solution and score after answering', async () => {
     vi.mocked(answer).mockResolvedValue({ correct: false, solution: 'maj', score })
     render(<Game category="chord" onBack={vi.fn()} />)
@@ -47,7 +71,8 @@ describe('Game', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Incorrect')
     expect(answer).toHaveBeenCalledWith(7, 'min')
     expect(screen.getByText('Solution: Major')).toBeInTheDocument()
-    expect(screen.getByText('75%')).toBeInTheDocument()
+    expect(screen.getByText('2')).toBeInTheDocument()
+    expect(screen.queryByText('9')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Major' })).toBeDisabled()
   })
 
