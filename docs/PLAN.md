@@ -23,7 +23,7 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
 
 ## API contract (`/api`, JSON, snake_case)
 
-- Auth: an httpOnly `session` cookie (SameSite=Lax). Passwords: stdlib `hashlib.scrypt` + salt.
+- Auth: an httpOnly `session` cookie (SameSite=Lax). Passwords: pwdlib, Argon2id.
 - `POST /auth/register` `{username, password}` → 201 `User`, sets cookie. 409 if taken.
   username 3–32 chars `[a-z0-9_]`, password ≥ 8 chars, else 422.
 - `POST /auth/login` → 200 `User`, sets cookie; 401 on bad credentials.
