@@ -21,7 +21,7 @@ def leaderboard(_: CurrentUser, db: DbSession) -> list[Entry]:
         .join(Question, col(Question.user_id) == col(User.id))
         .where(col(Question.correct).is_(True))
         .group_by(col(User.id))
-        .order_by(correct.desc())
+        .order_by(correct.desc(), col(User.username))
         .limit(10)
     )
     return [Entry(username=name, correct=n) for name, n in rows]
