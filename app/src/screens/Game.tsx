@@ -45,7 +45,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
 
   useEffect(() => {
     scores().then((all) => {
-      setScore(all.find((s) => s.category === category))
+      setScore((s) => s ?? all.find((x) => x.category === category))
     }, console.error)
   }, [category])
 

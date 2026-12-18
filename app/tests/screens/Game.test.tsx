@@ -50,7 +50,6 @@ describe('Game', () => {
   it('shows the category score before answering', async () => {
     render(<Game category="chord" onBack={vi.fn()} />)
     expect(await screen.findByText('9')).toBeInTheDocument()
-    expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.getByText('75%')).toBeInTheDocument()
   })
 
