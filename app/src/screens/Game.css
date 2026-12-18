@@ -53,7 +53,7 @@
 }
 
 .game__stats {
-  margin: 0;
+  margin: 0 0 0 auto;
 }
 
 .game__next {
