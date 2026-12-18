@@ -9,7 +9,7 @@ jobs:
   pr-size:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: At most 400 changed lines (lockfiles excluded)
@@ -29,7 +29,7 @@ jobs:
   commit-messages:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Commit messages at most 20 lines, 100 chars each
@@ -50,7 +50,7 @@ jobs:
   file-length:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Files at most 500 lines (lockfiles excluded)
         run: |
           long=$(git ls-files ':(exclude,glob)**/package-lock.json' ':(exclude,glob)**/uv.lock' \
