@@ -29,3 +29,17 @@
 .staff__clef {
   font-size: 86px;
 }
+
+.staff:has(.staff__note--editable) {
+  cursor: pointer;
+}
+
+.staff__note--editable {
+  color: var(--color-accent);
+  outline: none;
+}
+
+.staff__note--editable:focus-visible .staff__head {
+  stroke: var(--color-accent-hover);
+  stroke-width: 3;
+}
