@@ -32,7 +32,7 @@
   padding: var(--space-2);
   background: var(--color-surface-raised);
   border: var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   color: var(--color-text);
 }
 
