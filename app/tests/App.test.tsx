@@ -1,12 +1,43 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError, logout, me } from '@/api/client.ts'
 import App from '@/App.tsx'
 
+vi.mock('@/api/client.ts', async (importOriginal) => ({
+  ApiError: (await importOriginal<typeof import('@/api/client.ts')>()).ApiError,
+  me: vi.fn(),
+  logout: vi.fn().mockResolvedValue(undefined),
+  scores: vi.fn().mockResolvedValue([]),
+}))
+
+const user = { id: 1, username: 'ada' }
+
 describe('App', () => {
-  it('renders the header wordmark and main area', () => {
+  it('shows Auth when signed out', async () => {
+    vi.mocked(me).mockRejectedValue(new ApiError(401, 'unauthorized'))
     render(<App />)
-    expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'soundtrain' })).toBeInTheDocument()
-    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+  })
+
+  it('shows an alert on other errors', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(me).mockRejectedValue(new ApiError(500, 'boom'))
+    render(<App />)
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('shows Home and the user when signed in', async () => {
+    vi.mocked(me).mockResolvedValue(user)
+    render(<App />)
+    expect(await screen.findByText('ada')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
+  })
+
+  it('returns to Auth on sign out', async () => {
+    vi.mocked(me).mockResolvedValue(user)
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(logout).toHaveBeenCalledOnce()
   })
 })
