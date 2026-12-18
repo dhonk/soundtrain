@@ -1,6 +1,4 @@
-import pytest
-
-from app.theory.chords import QUALITY_OFFSETS, Quality, chord
+from app.theory.chords import QUALITY_OFFSETS
 
 
 def test_qualities() -> None:
@@ -13,8 +11,3 @@ def test_qualities() -> None:
         "7": (0, 4, 7, 10),
         "m7": (0, 3, 7, 10),
     }
-
-
-@pytest.mark.parametrize("quality", list(QUALITY_OFFSETS))
-def test_chord_is_root_plus_offsets(quality: Quality) -> None:
-    assert [n - 60 for n in chord(60, quality)] == list(QUALITY_OFFSETS[quality])

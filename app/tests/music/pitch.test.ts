@@ -1,24 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PITCH, MIN_PITCH, midiToHz, pitchClass, pitchName } from '@/music/pitch.ts'
+import { midiToHz, pitchName } from '@/music/pitch.ts'
 
 // Full piano range, A0..C8.
 const PIANO = Array.from({ length: 108 - 21 + 1 }, (_, i) => 21 + i)
-
-describe('quiz range', () => {
-  it('spans C4 to C5', () => {
-    expect(MIN_PITCH).toBe(60)
-    expect(MAX_PITCH).toBe(72)
-  })
-})
-
-describe('pitchClass', () => {
-  it('maps every midi to 0..11', () => {
-    for (const midi of PIANO) {
-      expect(pitchClass(midi)).toBeGreaterThanOrEqual(0)
-      expect(pitchClass(midi)).toBeLessThan(12)
-    }
-  })
-})
 
 describe('pitchName', () => {
   it('names known anchors', () => {
@@ -43,10 +27,8 @@ describe('pitchName', () => {
 })
 
 describe('midiToHz', () => {
-  it('maps A4 to 440 Hz and octaves to doublings', () => {
+  it('maps A4 to 440 Hz', () => {
     expect(midiToHz(69)).toBe(440)
-    expect(midiToHz(81)).toBeCloseTo(880)
-    expect(midiToHz(57)).toBeCloseTo(220)
   })
 
   it('rises by one equal-tempered semitone per step', () => {

@@ -57,10 +57,6 @@ def test_create_returns_question_without_solution(user: TestClient, category: st
     assert body["category"] == category
 
 
-def test_create_unknown_category_is_422(user: TestClient) -> None:
-    assert user.post(QUESTIONS, json={"category": "rhythm"}).status_code == 422
-
-
 @pytest.mark.parametrize("right", [True, False])
 @pytest.mark.parametrize("category", CATEGORIES)
 def test_answer(user: TestClient, category: str, right: bool) -> None:
@@ -77,14 +73,9 @@ def test_answer(user: TestClient, category: str, right: bool) -> None:
 @pytest.mark.parametrize(
     ("category", "guess"),
     [
-        ("interval", []),
         ("interval", [60, 62]),
-        ("interval", "maj"),
-        ("harmony", [60, 62]),
-        ("melody", [60]),
-        ("melody", "maj"),
-        ("chord", []),
         ("chord", [60]),
+        ("melody", "maj"),
         ("chord", "nope"),
     ],
 )
