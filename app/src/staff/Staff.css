@@ -31,12 +31,12 @@
 }
 
 .staff__note--editable {
-  color: var(--color-accent);
+  color: var(--color-highlight);
   outline: none;
 }
 
 .staff__note--editable:focus-visible .staff__head {
-  stroke: var(--color-accent-hover);
+  stroke: var(--color-text);
   stroke-width: 3;
 }
 
