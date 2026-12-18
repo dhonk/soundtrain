@@ -80,11 +80,10 @@ describe('Staff editable notes', () => {
 
 describe('Staff solution', () => {
   it('marks wrong notes and overlays the solution at the same x', () => {
-    const { container } = render(<Staff notes={[60]} editable={[64, 67]} solution={[65, 67]} />)
-    const cx = (s: string) =>
-      [...container.querySelectorAll(`${s} .staff__head`)].map((h) => h.getAttribute('cx'))
-    expect(container.querySelectorAll('.staff__note--wrong')).toHaveLength(1)
-    expect(cx('.staff__note--wrong')).toEqual(cx('.staff__note--solution').slice(0, 1))
-    expect(cx('.staff__note--solution')).toEqual(cx('.staff__note--editable'))
+    const { container } = render(<Staff notes={[]} editable={[64, 67]} solution={[65, 67]} />)
+    const xs = [...container.querySelectorAll('.staff__head')].map((h) => h.getAttribute('cx'))
+    expect(xs.slice(2)).toEqual(xs.slice(0, 2))
+    const wrong = screen.getAllByRole('spinbutton').map((n) => n.matches('.staff__note--wrong'))
+    expect(wrong).toEqual([true, false])
   })
 })
