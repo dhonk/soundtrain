@@ -15,19 +15,18 @@
   fill: currentcolor;
 }
 
-.staff__sharp,
-.staff__clef {
+.staff__sharp {
   fill: currentcolor;
   font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Music', serif;
+  font-size: 24px;
   user-select: none;
 }
 
-.staff__sharp {
-  font-size: 24px;
-}
-
 .staff__clef {
-  font-size: 86px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 4.5;
+  stroke-linecap: square;
 }
 
 .staff__note--editable {

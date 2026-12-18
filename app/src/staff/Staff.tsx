@@ -16,6 +16,14 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
+// Monoline J-hook treble clef, drawn on a 12px staff with the bottom line at y=78.
+const CLEF_PATH =
+  'M29 100 C29 110 43 110 42 98 L36 14 C 36 4 48 6 46 18 C 44 30 22 40 22 60 ' +
+  'C 22 76 36 80 44 76 C 54 70 52 56 42 54 C 32 52 28 62 34 68'
+const CLEF_SCALE = (stepY(0) - stepY(2)) / 12
+const CLEF_TRANSFORM = `translate(${String(MARGIN + 4 - 22 * CLEF_SCALE)} ${String(
+  stepY(0) - 78 * CLEF_SCALE,
+)}) scale(${String(CLEF_SCALE)})`
 
 function Note({ midi, x }: { midi: Midi; x: number }) {
   const y = stepY(staffStep(midi))
@@ -90,9 +98,7 @@ export function Staff({ notes, editable = [], onChange, onActive, solution = [] 
           y2={stepY(step)}
         />
       ))}
-      <text className="staff__clef" x={MARGIN + 2} y={stepY(-2.4)}>
-        𝄞
-      </text>
+      <path className="staff__clef" d={CLEF_PATH} transform={CLEF_TRANSFORM} />
       {notes.map((midi, i) => (
         <Note key={i} midi={midi} x={noteX(i)} />
       ))}
