@@ -47,10 +47,13 @@ test('signs in and answers each category', async ({ page }) => {
     if (title === 'Chords') {
       await page.getByRole('button', { name: 'Major', exact: true }).click()
     } else {
-      await page.getByRole('spinbutton').first().press('ArrowUp')
-      await page.getByRole('button', { name: 'Submit' }).click()
+      await expect(page.getByRole('spinbutton').first()).toBeVisible()
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('Enter')
     }
     await expect(page.getByText('Correct!')).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Correct!')).toBeHidden()
     await page.getByRole('button', { name: 'Back' }).click()
   }
 })

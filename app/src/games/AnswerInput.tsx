@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Question } from '@/api/types.ts'
 import { CHORD_LABELS } from '@/games/labels.ts'
-import { MAX_PITCH, MIN_PITCH } from '@/music/pitch.ts'
+import { MAX_PITCH, MIN_PITCH, type Midi } from '@/music/pitch.ts'
+import { naturalAt, staffStep, stepY } from '@/staff/layout.ts'
 import { Staff } from '@/staff/Staff.tsx'
 import { Button } from '@/ui/Button.tsx'
 import './AnswerInput.css'
@@ -14,14 +15,35 @@ interface Props {
   feedback?: ReactNode
 }
 
+const MOVES = {
+  ArrowUp: (m: Midi) => naturalAt(stepY(staffStep(m) + 1)),
+  ArrowDown: (m: Midi) => naturalAt(stepY(staffStep(m) - 1)),
+  ArrowLeft: (m: Midi) => m - 1,
+  ArrowRight: (m: Midi) => m + 1,
+}
+const isMove = (key: string): key is keyof typeof MOVES => Object.hasOwn(MOVES, key)
+
 function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: Props) {
   const start = question.shown.at(-1) ?? 60
   const [guess, setGuess] = useState(() => Array<number>(question.answer_length).fill(start))
   const [active, setActive] = useState(0)
-  const shift = (by: number) => {
-    const next = (m: number) => Math.min(MAX_PITCH, Math.max(MIN_PITCH, m + by))
+  const shift = (to: (m: Midi) => Midi) => {
+    const next = (m: Midi) => Math.min(MAX_PITCH, Math.max(MIN_PITCH, to(m)))
     setGuess(guess.map((m, i) => (i === active ? next(m) : m)))
   }
+  useEffect(() => {
+    if (disabled) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') onSubmit(guess)
+      else if (isMove(e.key)) shift(MOVES[e.key])
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+    }
+  })
   return (
     <div className="answer">
       <Staff
@@ -42,7 +64,7 @@ function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: 
               aria-label={name}
               disabled={disabled}
               onClick={() => {
-                shift(i ? 1 : -1)
+                shift(i ? MOVES.ArrowRight : MOVES.ArrowLeft)
               }}
             >
               {i ? '♯' : '♭'}

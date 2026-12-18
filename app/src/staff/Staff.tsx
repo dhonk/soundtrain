@@ -114,11 +114,6 @@ export function Staff({ notes, editable = [], onChange, onActive, solution = [] 
             setActive(i)
             onActive?.(i)
           }}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-            e.preventDefault()
-            set(i, midi + (e.key === 'ArrowUp' ? 1 : -1))
-          }}
         >
           <Note midi={midi} x={noteX(notes.length + i)} />
         </g>

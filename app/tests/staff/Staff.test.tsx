@@ -56,18 +56,6 @@ describe('Staff editable notes', () => {
     for (const n of notes) expect(n).toHaveAttribute('tabindex', '0')
   })
 
-  it('moves a note by a semitone with the arrow keys, clamped to C4..C5', () => {
-    const { notes, onChange } = renderEditable([64, 72])
-    fireEvent.keyDown(notes[0] as Element, { key: 'ArrowUp' })
-    expect(onChange).toHaveBeenLastCalledWith([65, 72])
-    fireEvent.keyDown(notes[0] as Element, { key: 'ArrowDown' })
-    expect(onChange).toHaveBeenLastCalledWith([63, 72])
-    fireEvent.keyDown(notes[1] as Element, { key: 'ArrowUp' })
-    expect(onChange).toHaveBeenLastCalledWith([64, 72])
-    fireEvent.keyDown(notes[1] as Element, { key: 'a' })
-    expect(onChange).toHaveBeenCalledTimes(3)
-  })
-
   it('sets the focused note to the clicked natural pitch', () => {
     const { notes, svg, onChange } = renderEditable([64, 64])
     fireEvent.focus(notes[1] as Element)

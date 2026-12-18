@@ -103,6 +103,33 @@ describe('Game', () => {
     expect(createQuestion).toHaveBeenCalledTimes(2)
   })
 
+  it('fetches a new question on Enter after answering', async () => {
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(createQuestion).toHaveBeenCalledTimes(1)
+    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+    await screen.findByRole('button', { name: 'Next' })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(await screen.findByRole('button', { name: 'Major' })).toBeEnabled()
+    expect(createQuestion).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows Next only after answering', async () => {
+    render(<Game category="chord" onBack={vi.fn()} />)
+    await screen.findByRole('button', { name: 'Major' })
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+  })
+
+  it('shows how to play per category', async () => {
+    const { unmount } = render(<Game category="chord" onBack={vi.fn()} />)
+    expect(await screen.findByText(/Pick the chord/)).toBeInTheDocument()
+    unmount()
+    vi.mocked(createQuestion).mockResolvedValue({ ...question, category: 'melody', shown: [60] })
+    render(<Game category="melody" onBack={vi.fn()} />)
+    expect(await screen.findByText(/flat\/sharp/)).toBeInTheDocument()
+  })
+
   it('shows an alert when loading fails', async () => {
     vi.mocked(createQuestion).mockRejectedValue(new Error('boom'))
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)

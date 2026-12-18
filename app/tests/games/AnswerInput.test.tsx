@@ -27,9 +27,31 @@ describe('AnswerInput', () => {
 
   it('submits the edited staff notes', () => {
     const onSubmit = renderInput(base)
-    fireEvent.keyDown(screen.getByRole('spinbutton', { name: /^Note 3/ }), { key: 'ArrowUp' })
+    fireEvent.focus(screen.getByRole('spinbutton', { name: /^Note 3/ }))
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(onSubmit).toHaveBeenCalledWith([64, 65])
+  })
+
+  it('moves by natural steps with up/down and flats/sharps with left/right, clamped', () => {
+    const onSubmit = renderInput({ ...base, shown: [60], answer_length: 1 })
+    const keys = ['ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowLeft']
+    for (const key of keys) fireEvent.keyDown(window, { key })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledWith([66])
+  })
+
+  it('submits on Enter without clicking a note first', () => {
+    const onSubmit = renderInput(base)
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledWith([64, 64])
+  })
+
+  it('ignores keys when disabled', () => {
+    const onSubmit = renderInput(base, true)
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('flats and sharps only the focused note', () => {
