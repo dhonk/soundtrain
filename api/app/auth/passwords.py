@@ -1,17 +1,11 @@
-import hashlib
-import hmac
-import secrets
+from pwdlib import PasswordHash
 
-
-def _scrypt(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+_hasher = PasswordHash.recommended()
 
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    return f"{salt.hex()}${_scrypt(password, salt).hex()}"
+    return _hasher.hash(password)
 
 
 def verify_password(password: str, stored: str) -> bool:
-    salt_hex, _, hash_hex = stored.partition("$")
-    return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt_hex)).hex(), hash_hex)
+    return _hasher.verify(password, stored)
