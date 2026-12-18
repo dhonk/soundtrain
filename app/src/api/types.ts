@@ -27,3 +27,8 @@ export interface AnswerResult {
   solution: number[] | string
   score: Score
 }
+
+export interface LeaderboardEntry {
+  username: string
+  correct: number
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { scores } from '@/api/client.ts'
-import type { Category, Score } from '@/api/types.ts'
+import { leaderboard, scores } from '@/api/client.ts'
+import type { Category, LeaderboardEntry, Score } from '@/api/types.ts'
 import { accuracy, TITLES } from '@/games/labels.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
@@ -18,6 +18,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; sc
 
 export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [board, setBoard] = useState<LeaderboardEntry[] | 'error'>()
 
   useEffect(() => {
     scores().then(
@@ -29,6 +30,10 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
         setState({ status: 'error' })
       },
     )
+    leaderboard().then(setBoard, (error: unknown) => {
+      console.error(error)
+      setBoard('error')
+    })
   }, [])
 
   return (
@@ -63,6 +68,24 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
           )
         })}
       </div>
+      <Card className="home__leaderboard">
+        <h2>Leaderboard</h2>
+        {board === 'error' && <p role="alert">Couldn't load leaderboard.</p>}
+        {Array.isArray(board) &&
+          (board.length === 0 ? (
+            <p className="home__empty">No scores yet</p>
+          ) : (
+            <ol>
+              {board.map(({ username, correct }, i) => (
+                <li key={username}>
+                  <span className="home__rank">{i + 1}</span>
+                  <span className="home__name">{username}</span>
+                  <span>{correct}</span>
+                </li>
+              ))}
+            </ol>
+          ))}
+      </Card>
     </section>
   )
 }

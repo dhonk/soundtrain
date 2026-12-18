@@ -20,7 +20,7 @@ async function mockApi(route: Route): Promise<void> {
   const user: User = { id: 1, username: 'ada' }
   if (path === '/api/auth/me') return json({ detail: 'Not signed in' }, 401)
   if (path === '/api/auth/login') return json(user)
-  if (path === '/api/scores') return json([])
+  if (path === '/api/scores' || path === '/api/leaderboard') return json([])
   if (path === '/api/questions') {
     const { category } = request.postDataJSON() as { category: Category }
     return json(question(category))
