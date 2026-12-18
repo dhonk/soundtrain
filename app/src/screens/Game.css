@@ -1,7 +1,7 @@
 .game {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .game__header {
@@ -19,7 +19,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-4);
+}
+
+.game__card .staff {
+  max-height: 9rem;
 }
 
 .game__feedback {

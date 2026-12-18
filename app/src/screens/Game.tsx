@@ -107,12 +107,12 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
                 ? state.result.solution
                 : []
             }
+            feedback={state.status === 'answered' ? <Feedback result={state.result} /> : undefined}
             disabled={state.status === 'answered' || state.submitting}
             onSubmit={(guess) => {
               submit(state.question, guess)
             }}
           />
-          {state.status === 'answered' && <Feedback result={state.result} />}
         </Card>
       )}
       {state.status !== 'loading' && (
