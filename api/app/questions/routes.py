@@ -2,13 +2,12 @@ from dataclasses import asdict
 from random import Random
 
 from fastapi import APIRouter, HTTPException, status
-from sqlmodel import col, select
 
 from app.auth.routes import CurrentUser, DbSession
 from app.db.models import Question, User
 from app.questions.generators import GENERATORS
 from app.questions.schemas import Answer, AnswerOut, QuestionCreate, QuestionOut
-from app.scores.stats import stats
+from app.scores.stats import user_score
 
 router = APIRouter(prefix="/questions")
 _rng = Random()  # noqa: S311 - ear training, not crypto
@@ -47,10 +46,5 @@ def answer(question_id: int, body: Answer, user: CurrentUser, db: DbSession) -> 
     question.correct = body.guess == question.solution
     db.add(question)
     db.commit()
-    answered = db.exec(
-        select(Question.correct)
-        .where(Question.user_id == user.id, Question.category == question.category)
-        .order_by(col(Question.id))
-    )
-    score = stats(question.category, (ok for ok in answered if ok is not None))
+    score = user_score(db, question.user_id, question.category)
     return AnswerOut(correct=question.correct, solution=question.solution, score=score)
