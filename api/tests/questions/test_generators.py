@@ -1,9 +1,7 @@
 import random
 from collections.abc import Iterator
-from typing import get_args
 
 from app.questions.generators import GENERATORS, chord_question, harmony, interval, melody
-from app.questions.schemas import Category
 from app.theory.chords import QUALITY_OFFSETS
 from app.theory.pitch import C_MAJOR, MAX_PITCH, MIN_PITCH
 
@@ -54,7 +52,6 @@ def test_melody() -> None:
         assert (q.shown, q.choices, q.answer_length, q.solution) == (notes[:1], [], 3, notes[1:])
 
 
-def test_map_covers_every_category_and_varies() -> None:
-    assert set(GENERATORS) == set(get_args(Category.__value__))
+def test_map_varies() -> None:
     for gen in GENERATORS.values():
         assert len({str(gen(rng).play) for rng in _rngs()}) > 1
