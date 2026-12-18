@@ -43,6 +43,12 @@ def current_user(db: DbSession, token: Token = None) -> User:
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
+def user_id(user: User) -> int:
+    if user.id is None:
+        raise RuntimeError("User has no id")
+    return user.id
+
+
 def _sign_in(db: Session, user: User, response: Response) -> UserOut:
     user_out = UserOut.model_validate(user, from_attributes=True)
     token = secrets.token_urlsafe(32)

@@ -18,8 +18,7 @@ def stats(category: str, results: Iterable[bool]) -> Score:
     return Score.model_validate({"category": category, **fields})
 
 
-def user_score(db: Session, user_id: int | None, category: str) -> Score:
-    """Score from a user's answered questions in a category."""
+def user_score(db: Session, user_id: int, category: str) -> Score:
     answered = db.exec(
         select(Question.correct)
         .where(Question.user_id == user_id, Question.category == category)

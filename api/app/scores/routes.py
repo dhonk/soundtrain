@@ -1,9 +1,8 @@
-from typing import get_args
-
 from fastapi import APIRouter
 
-from app.auth.routes import CurrentUser, DbSession
-from app.questions.schemas import Category, Score
+from app.auth.routes import CurrentUser, DbSession, user_id
+from app.questions.generators import GENERATORS
+from app.questions.schemas import Score
 from app.scores.stats import user_score
 
 router = APIRouter(prefix="/scores")
@@ -11,4 +10,4 @@ router = APIRouter(prefix="/scores")
 
 @router.get("")
 def scores(user: CurrentUser, db: DbSession) -> list[Score]:
-    return [user_score(db, user.id, c) for c in get_args(Category.__value__)]
+    return [user_score(db, user_id(user), c) for c in GENERATORS]
