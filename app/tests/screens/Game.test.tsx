@@ -94,13 +94,23 @@ describe('Game', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
-  it('fetches a new question on Next', async () => {
+  it('focuses Next after answering and fetches a new question on it', async () => {
     vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
     render(<Game category="chord" onBack={vi.fn()} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    const major = await screen.findByRole('button', { name: 'Major' })
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+    fireEvent.click(major)
+    const next = await screen.findByRole('button', { name: 'Next' })
+    expect(next).toHaveFocus()
+    fireEvent.click(next)
     expect(await screen.findByRole('button', { name: 'Major' })).toBeEnabled()
     expect(createQuestion).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows how to play', async () => {
+    vi.mocked(createQuestion).mockResolvedValue({ ...question, category: 'melody', shown: [60] })
+    render(<Game category="melody" onBack={vi.fn()} />)
+    expect(await screen.findByText(/flat\/sharp/)).toBeInTheDocument()
   })
 
   it('shows an alert when loading fails', async () => {

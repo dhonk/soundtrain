@@ -20,7 +20,7 @@ const playQuestion = (question: Question) => {
   play(question.play).catch(console.error)
 }
 
-function Feedback({ result }: { result: AnswerResult }) {
+function Feedback({ result, onNext }: { result: AnswerResult; onNext: () => void }) {
   const { correct, solution } = result
   return (
     <div className="game__feedback">
@@ -33,6 +33,12 @@ function Feedback({ result }: { result: AnswerResult }) {
           ? (CHORD_LABELS[solution] ?? solution)
           : solution.map(pitchName).join(', ')}
       </p>
+      <Button className="game__icon" aria-label="Next" autoFocus onClick={onNext}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h11" fill="none" stroke="currentcolor" strokeWidth="3" />
+          <path d="M13 5l8 7-8 7z" fill="currentcolor" />
+        </svg>
+      </Button>
     </div>
   )
 }
@@ -66,6 +72,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
       cancelled = true
     }
   }, [category, round])
+
+  const next = () => {
+    setState({ status: 'loading' })
+    setRound((r) => r + 1)
+  }
 
   const submit = (question: Question, guess: number[] | string) => {
     setState({ status: 'asking', question, submitting: true })
@@ -106,7 +117,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         <Card className="game__card">
           <Button
             variant="ghost"
-            className="game__replay"
+            className="game__icon"
             aria-label="Replay"
             onClick={() => {
               playQuestion(state.question)
@@ -129,7 +140,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
                 ? state.result.solution
                 : []
             }
-            feedback={state.status === 'answered' ? <Feedback result={state.result} /> : undefined}
+            feedback={
+              state.status === 'answered' ? (
+                <Feedback result={state.result} onNext={next} />
+              ) : undefined
+            }
             disabled={state.status === 'answered' || state.submitting}
             onSubmit={(guess) => {
               submit(state.question, guess)
@@ -137,18 +152,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
           />
         </Card>
       )}
-      {state.status !== 'loading' && (
-        <Button
-          className="game__next"
-          disabled={state.status === 'asking'}
-          onClick={() => {
-            setState({ status: 'loading' })
-            setRound((r) => r + 1)
-          }}
-        >
-          Next
-        </Button>
-      )}
+      <p className="game__help">
+        {category === 'chord'
+          ? 'Pick the chord · Enter next'
+          : '↑↓ move note · ←→ flat/sharp · Tab next note · Enter submit / next'}
+      </p>
     </section>
   )
 }
