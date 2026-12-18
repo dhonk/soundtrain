@@ -34,8 +34,7 @@
   margin: 0;
 }
 
-.game__verdict--correct,
-.game__verdict--wrong {
+.game__feedback [role='status'] {
   font-size: var(--font-size-lg);
   font-weight: 700;
 }
@@ -49,21 +48,7 @@
 }
 
 .game__stats {
-  display: flex;
-  gap: var(--space-6);
   margin: var(--space-2) 0 0;
-}
-
-.game__stats dt {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-}
-
-.game__stats dd {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
 }
 
 .game__next {

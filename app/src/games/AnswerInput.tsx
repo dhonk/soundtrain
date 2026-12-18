@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Question } from '@/api/types.ts'
-import { CHORD_LABELS } from '@/games/chords.ts'
+import { CHORD_LABELS } from '@/games/labels.ts'
 import { Staff } from '@/staff/Staff.tsx'
 import { Button } from '@/ui/Button.tsx'
 import './AnswerInput.css'

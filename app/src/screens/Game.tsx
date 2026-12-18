@@ -3,19 +3,13 @@ import { answer, createQuestion } from '@/api/client.ts'
 import type { AnswerResult, Category, Question } from '@/api/types.ts'
 import { play } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
-import { CHORD_LABELS } from '@/games/chords.ts'
+import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
 import { pitchName } from '@/music/pitch.ts'
 import { Staff } from '@/staff/Staff.tsx'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
+import { Stats } from '@/ui/Stats.tsx'
 import './Game.css'
-
-const TITLES: Record<Category, string> = {
-  interval: 'Intervals',
-  harmony: 'Harmony',
-  chord: 'Chords',
-  melody: 'Melody',
-}
 
 type State =
   | { status: 'loading' }
@@ -32,7 +26,7 @@ function Feedback({ result }: { result: AnswerResult }) {
   const stats = [
     ['Streak', score.streak],
     ['Best', score.best_streak],
-    ['Accuracy', `${String(Math.round((score.correct / score.attempts) * 100))}%`],
+    ['Accuracy', accuracy(score)],
   ] as const
   return (
     <div className="game__feedback">
@@ -47,14 +41,7 @@ function Feedback({ result }: { result: AnswerResult }) {
           <Staff notes={solution} />
         </>
       )}
-      <dl className="game__stats">
-        {stats.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Stats className="game__stats" stats={stats} />
     </div>
   )
 }

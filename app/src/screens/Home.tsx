@@ -1,23 +1,20 @@
 import { useEffect, useState } from 'react'
 import { scores } from '@/api/client.ts'
 import type { Category, Score } from '@/api/types.ts'
+import { accuracy, TITLES } from '@/games/labels.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
+import { Stats } from '@/ui/Stats.tsx'
 import './Home.css'
 
-const CATEGORIES: [Category, string, string][] = [
-  ['interval', 'Intervals', 'Hear two notes, place the second on the staff.'],
-  ['harmony', 'Harmony', 'Hear notes together, write them all down.'],
-  ['chord', 'Chords', 'Name the chord quality you hear.'],
-  ['melody', 'Melody', 'Hear a short tune, write it out.'],
+const CATEGORIES: [Category, string][] = [
+  ['interval', 'Hear two notes, place the second on the staff.'],
+  ['harmony', 'Hear notes together, write them all down.'],
+  ['chord', 'Name the chord quality you hear.'],
+  ['melody', 'Hear a short tune, write it out.'],
 ]
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; scores: Score[] }
-
-function accuracy(score: Score | undefined): string {
-  if (score === undefined || score.attempts === 0) return '—'
-  return `${String(Math.round((score.correct / score.attempts) * 100))}%`
-}
 
 export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -39,7 +36,8 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
       {state.status === 'loading' && <p role="status">Loading scores…</p>}
       {state.status === 'error' && <p role="alert">Couldn't load scores.</p>}
       <div className="home__grid">
-        {CATEGORIES.map(([category, title, description]) => {
+        {CATEGORIES.map(([category, description]) => {
+          const title = TITLES[category]
           const score =
             state.status === 'ready' ? state.scores.find((s) => s.category === category) : undefined
           const stats = [
@@ -51,14 +49,7 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
             <Card key={category} className="home__card">
               <h2>{title}</h2>
               <p className="home__description">{description}</p>
-              <dl className="home__stats">
-                {stats.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Stats className="home__stats" stats={stats} />
               <Button
                 className="home__play"
                 aria-label={`Play ${title}`}

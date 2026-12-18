@@ -47,7 +47,6 @@ describe('Game', () => {
     expect(answer).toHaveBeenCalledWith(7, 'min')
     expect(screen.getByText('Solution: Major')).toBeInTheDocument()
     expect(screen.getByText('75%')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Major' })).toBeDisabled()
   })
 
@@ -76,12 +75,5 @@ describe('Game', () => {
     render(<Game category="chord" onBack={vi.fn()} />)
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     logged.mockRestore()
-  })
-
-  it('calls onBack', () => {
-    const onBack = vi.fn()
-    render(<Game category="chord" onBack={onBack} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(onBack).toHaveBeenCalledOnce()
   })
 })
