@@ -1,0 +1,71 @@
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.game__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.game__header h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.game__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.game__feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.game__feedback p {
+  margin: 0;
+}
+
+.game__verdict--correct,
+.game__verdict--wrong {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.game__verdict--correct {
+  color: var(--color-success);
+}
+
+.game__verdict--wrong {
+  color: var(--color-error);
+}
+
+.game__stats {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 0;
+}
+
+.game__stats dt {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.game__stats dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.game__next {
+  align-self: flex-end;
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, logout, me } from '@/api/client.ts'
 import type { Category, User } from '@/api/types.ts'
 import { Auth } from '@/screens/Auth.tsx'
+import { Game } from '@/screens/Game.tsx'
 import { Home } from '@/screens/Home.tsx'
 import { Button } from '@/ui/Button.tsx'
 import './App.css'
@@ -67,17 +68,12 @@ function App() {
             (category === null ? (
               <Home onPlay={setCategory} />
             ) : (
-              <section>
-                <h2>{category}</h2>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setCategory(null)
-                  }}
-                >
-                  Back
-                </Button>
-              </section>
+              <Game
+                category={category}
+                onBack={() => {
+                  setCategory(null)
+                }}
+              />
             ))}
         </main>
       )}
