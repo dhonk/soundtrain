@@ -45,12 +45,12 @@ function App() {
       <header className="shell__header">
         <h1 className="shell__wordmark">soundtrain</h1>
         {session.status === 'signedIn' && (
-          <div>
+          <>
             <span>{session.user.username}</span>
             <Button variant="ghost" onClick={signOut}>
               Sign out
             </Button>
-          </div>
+          </>
         )}
       </header>
       {session.status === 'signedOut' ? (
