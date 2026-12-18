@@ -3,8 +3,6 @@ services:
     build: api
     volumes:
       - data:/data
-    environment:
-      - SOUNDTRAIN_DATABASE_URL
 
   web:
     build: app
