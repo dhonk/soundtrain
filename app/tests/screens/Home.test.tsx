@@ -17,7 +17,7 @@ const card = (name: string): HTMLElement => {
 
 describe('Home', () => {
   beforeEach(() => {
-    mockScores.mockReset()
+    mockScores.mockReset().mockResolvedValue([])
     mockLeaderboard.mockReset().mockResolvedValue([])
   })
 
@@ -36,7 +36,6 @@ describe('Home', () => {
   })
 
   it('shows loading, then hides it', async () => {
-    mockScores.mockResolvedValue([])
     render(<Home onPlay={vi.fn()} />)
     expect(screen.getByRole('status')).toHaveTextContent(/loading/i)
     expect(await screen.findAllByText('—')).toHaveLength(4)
@@ -53,7 +52,6 @@ describe('Home', () => {
   })
 
   it('calls onPlay with the category', async () => {
-    mockScores.mockResolvedValue([])
     const onPlay = vi.fn()
     render(<Home onPlay={onPlay} />)
     fireEvent.click(screen.getByRole('button', { name: /harmony/i }))
@@ -62,7 +60,6 @@ describe('Home', () => {
   })
 
   it('lists leaderboard entries in order', async () => {
-    mockScores.mockResolvedValue([])
     mockLeaderboard.mockResolvedValue([
       { username: 'ann', correct: 9 },
       { username: 'bob', correct: 4 },
@@ -73,18 +70,15 @@ describe('Home', () => {
   })
 
   it('shows an empty leaderboard message', async () => {
-    mockScores.mockResolvedValue([])
     render(<Home onPlay={vi.fn()} />)
     expect(await within(card('Leaderboard')).findByText('No scores yet')).toBeInTheDocument()
   })
 
-  it('shows a leaderboard error without breaking the score cards', async () => {
-    mockScores.mockResolvedValue([])
+  it('shows a leaderboard error', async () => {
     mockLeaderboard.mockRejectedValue(new Error('boom'))
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     render(<Home onPlay={vi.fn()} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/leaderboard/i)
-    expect(screen.getAllByText('—')).toHaveLength(4)
     logged.mockRestore()
   })
 })

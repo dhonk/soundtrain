@@ -69,7 +69,6 @@
   flex: 1;
 }
 
-.home__rank,
-.home__empty {
+.home__rank {
   color: var(--color-text-muted);
 }

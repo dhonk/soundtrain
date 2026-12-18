@@ -73,7 +73,7 @@ export function Home({ onPlay }: { onPlay: (category: Category) => void }) {
         {board === 'error' && <p role="alert">Couldn't load leaderboard.</p>}
         {Array.isArray(board) &&
           (board.length === 0 ? (
-            <p className="home__empty">No scores yet</p>
+            <p className="home__description">No scores yet</p>
           ) : (
             <ol>
               {board.map(({ username, correct }, i) => (
