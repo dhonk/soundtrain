@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSharp, ledgerLines, staffStep } from '@/staff/layout.ts'
+import { isSharp, ledgerLines, naturalAt, staffStep, STEP_PX, stepY } from '@/staff/layout.ts'
 
 // Full piano range, A0..C8.
 const PIANO = Array.from({ length: 108 - 21 + 1 }, (_, i) => 21 + i)
@@ -41,6 +41,16 @@ describe('ledgerLines', () => {
         expect(line < 0 || line > 8).toBe(true)
         expect(line < 0 ? line >= step : line <= step).toBe(true)
       }
+    }
+  })
+})
+
+describe('naturalAt', () => {
+  it('inverts stepY(staffStep()) for natural notes, also near the step', () => {
+    for (const midi of PIANO.filter((m) => !isSharp(m))) {
+      const y = stepY(staffStep(midi))
+      expect(naturalAt(y)).toBe(midi)
+      expect(naturalAt(y + STEP_PX * 0.4)).toBe(midi)
     }
   })
 })

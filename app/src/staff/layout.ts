@@ -38,3 +38,10 @@ export function noteX(index: number): number {
 export function stepY(step: number): number {
   return BOTTOM_LINE_Y - step * STEP_PX
 }
+
+/** Natural note whose staff step is nearest to `y`. */
+export function naturalAt(y: number): Midi {
+  const step = Math.round((BOTTOM_LINE_Y - y) / STEP_PX) + E4_STEP
+  const letter = ((step % 7) + 7) % 7
+  return Math.floor(step / 7) * 12 + letter * 2 - Number(letter > 2) // E to F is a semitone
+}
