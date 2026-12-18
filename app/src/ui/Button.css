@@ -3,15 +3,21 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border: var(--border);
+  border-radius: 0;
   font-size: var(--font-size-md);
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition:
     background-color var(--duration),
-    border-color var(--duration),
-    color var(--duration);
+    transform var(--duration),
+    box-shadow var(--duration);
+}
+
+.button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
 }
 
 .button:disabled {
@@ -30,7 +36,6 @@
 
 .button--ghost {
   background: transparent;
-  border-color: var(--color-border);
   color: var(--color-text);
 }
 
