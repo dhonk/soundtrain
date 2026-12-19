@@ -18,7 +18,7 @@ export const TITLES: Record<Category, string> = {
   melody: 'Melody',
 }
 
-export function accuracy(score: Score | undefined): string {
+export function accuracy(score?: Pick<Score, 'attempts' | 'correct'>): string {
   if (score === undefined || score.attempts === 0) return '—'
   return `${String(Math.round((score.correct / score.attempts) * 100))}%`
 }

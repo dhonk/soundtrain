@@ -22,6 +22,10 @@
   gap: var(--space-4);
 }
 
+.game__card > * {
+  margin: 0;
+}
+
 .game__card .staff {
   max-height: 12rem;
 }

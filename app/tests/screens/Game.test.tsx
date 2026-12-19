@@ -50,7 +50,39 @@ describe('Game', () => {
   it('shows the category score before answering', async () => {
     render(<Game category="chord" onBack={vi.fn()} />)
     expect(await screen.findByText('9')).toBeInTheDocument()
-    expect(screen.getByText('75%')).toBeInTheDocument()
+    expect(screen.getByText('1/10')).toBeInTheDocument()
+    expect(screen.getByText('—')).toBeInTheDocument()
+  })
+
+  it('tracks the question number and accuracy of this round', async () => {
+    vi.mocked(answer).mockResolvedValueOnce({ correct: true, solution: 'maj', score })
+    vi.mocked(answer).mockResolvedValueOnce({ correct: false, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+    expect(await screen.findByText('100%')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('2/10')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Minor' }))
+    expect(await screen.findByText('50%')).toBeInTheDocument()
+  })
+
+  it('ends the round after ten answers and starts a new one on Play again', async () => {
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
+    vi.mocked(answer).mockResolvedValueOnce({ correct: false, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    }
+    expect(await screen.findByText('9/10 correct')).toBeInTheDocument()
+    expect(createQuestion).toHaveBeenCalledTimes(10)
+    const again = screen.getByRole('button', { name: 'Play again' })
+    expect(again).toHaveFocus()
+    fireEvent.click(again)
+    expect(await screen.findByRole('button', { name: 'Major' })).toBeEnabled()
+    expect(createQuestion).toHaveBeenCalledTimes(11)
+    expect(screen.getByText('1/10')).toBeInTheDocument()
+    expect(screen.getByText('—')).toBeInTheDocument()
   })
 
   it('shows no stats when scores fail', async () => {
