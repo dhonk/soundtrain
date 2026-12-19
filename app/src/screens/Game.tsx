@@ -3,15 +3,18 @@ import { answer, createQuestion, scores } from '@/api/client.ts'
 import type { AnswerResult, Category, Question, Score } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
-import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
+import { CHORD_LABELS, TITLES } from '@/games/labels.ts'
 import { pitchName } from '@/music/pitch.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Stats } from '@/ui/Stats.tsx'
 import './Game.css'
 
+const ROUND = 10
+
 type State =
   | { status: 'loading' }
+  | { status: 'done' }
   | { status: 'error' }
   | { status: 'asking'; question: Question; submitting: boolean }
   | { status: 'answered'; question: Question; result: AnswerResult }
@@ -46,7 +49,8 @@ function Feedback({ result, onNext }: { result: AnswerResult; onNext: () => void
 /** One question at a time for a category: listen, answer, see feedback, next. */
 export function Game({ category, onBack }: { category: Category; onBack: () => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
-  const [round, setRound] = useState(0)
+  const [number, setNumber] = useState(1)
+  const [tally, setTally] = useState({ answered: 0, correct: 0 })
   const [score, setScore] = useState<Score>()
 
   useEffect(() => {
@@ -71,11 +75,21 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     return () => {
       cancelled = true
     }
-  }, [category, round])
+  }, [category, number])
 
   const next = () => {
+    if (number === ROUND) {
+      setState({ status: 'done' })
+      return
+    }
     setState({ status: 'loading' })
-    setRound((r) => r + 1)
+    setNumber((n) => n + 1)
+  }
+
+  const playAgain = () => {
+    setState({ status: 'loading' })
+    setTally({ answered: 0, correct: 0 })
+    setNumber(1)
   }
 
   const submit = (question: Question, guess: number[] | string) => {
@@ -84,6 +98,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
       (result) => {
         setState({ status: 'answered', question, result })
         setScore(result.score)
+        setTally((t) => ({ answered: t.answered + 1, correct: t.correct + Number(result.correct) }))
         playFeedback(result.correct).catch(console.error)
       },
       (error: unknown) => {
@@ -93,6 +108,9 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     )
   }
 
+  const { answered, correct } = tally
+  const roundAccuracy = answered ? `${String(Math.round((correct / answered) * 100))}%` : '—'
+
   return (
     <section className="game">
       <header className="game__header">
@@ -100,19 +118,33 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
           Back
         </Button>
         <h2>{TITLES[category]}</h2>
-        {score && (
-          <Stats
-            className="game__stats"
-            stats={[
-              ['Streak', score.streak],
-              ['Best', score.best_streak],
-              ['Accuracy', accuracy(score)],
-            ]}
-          />
-        )}
+        <Stats
+          className="game__stats"
+          stats={[
+            ...(score
+              ? ([
+                  ['Streak', score.streak],
+                  ['Best', score.best_streak],
+                ] as const)
+              : []),
+            ['Accuracy', roundAccuracy],
+            ['Round', `${String(number)}/${String(ROUND)}`],
+          ]}
+        />
       </header>
       {state.status === 'loading' && <p role="status">Loading question…</p>}
       {state.status === 'error' && <p role="alert">Something went wrong. Try again.</p>}
+      {state.status === 'done' && (
+        <Card className="game__card">
+          <h3>Round complete</h3>
+          <p>
+            {correct}/{ROUND} correct
+          </p>
+          <Button autoFocus onClick={playAgain}>
+            Play again
+          </Button>
+        </Card>
+      )}
       {(state.status === 'asking' || state.status === 'answered') && (
         <Card className="game__card">
           <Button
