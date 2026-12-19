@@ -71,7 +71,7 @@ interface StaffProps {
 export function Staff(props: StaffProps) {
   const { notes, editable = [], onChange, onActive, solution = [], onMove } = props
   const [active, setActive] = useState(0)
-  const drag = useRef<{ x: number; y: number; axis?: 'x' | 'y' }>(null)
+  const drag = useRef<{ x: number; y: number; place: boolean; axis?: 'x' | 'y' }>(null)
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
   const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
@@ -100,7 +100,7 @@ export function Staff(props: StaffProps) {
     }
   }
   const handleUp = (e: PointerEvent<SVGSVGElement>) => {
-    if (drag.current && !drag.current.axis && editable.length) {
+    if (drag.current?.place && !drag.current.axis && editable.length) {
       set(active, naturalAt(toView(e).y))
     }
     drag.current = null
@@ -112,7 +112,10 @@ export function Staff(props: StaffProps) {
       className={editable.length ? 'staff staff--editable' : 'staff'}
       viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
       onPointerDown={(e) => {
-        drag.current = toView(e)
+        const note = (e.target as Element).closest<SVGGElement>('.staff__note--editable')
+        const place = !note || note.classList.contains('staff__note--active')
+        drag.current = { ...toView(e), place }
+        note?.focus()
       }}
       onPointerMove={handleMove}
       onPointerUp={handleUp}
@@ -137,9 +140,9 @@ export function Staff(props: StaffProps) {
       {editable.map((midi, i) => (
         <g
           key={`e${String(i)}`}
-          className={`staff__note--editable${i === active ? ' staff__note--active' : ''}${
-            solution.length && midi !== solution[i] ? ' staff__note--wrong' : ''
-          }`}
+          className={`staff__note--editable${
+            i === active && !solution.length ? ' staff__note--active' : ''
+          }${solution.length && midi !== solution[i] ? ' staff__note--wrong' : ''}`}
           tabIndex={0}
           role="spinbutton"
           aria-label={`Note ${String(notes.length + i + 1)}: ${pitchName(midi)}`}
@@ -150,9 +153,6 @@ export function Staff(props: StaffProps) {
           onFocus={() => {
             setActive(i)
             onActive?.(i)
-          }}
-          onPointerDown={(e) => {
-            e.currentTarget.focus()
           }}
         >
           <rect

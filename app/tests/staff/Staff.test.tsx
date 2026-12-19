@@ -78,13 +78,15 @@ describe('Staff editable notes', () => {
     expect(onMove).not.toHaveBeenCalled()
   })
 
-  it('selects and places a note by tapping anywhere in its column', () => {
-    const { notes, svg, tap, onChange } = renderEditable([64, 64])
-    const [column = svg] = svg.querySelectorAll('.staff__hit')
+  it('selects a note by tapping its column, then places it with another tap', () => {
+    const { notes, svg, tap, onChange } = renderEditable([61, 61])
+    const [, column = svg] = svg.querySelectorAll('.staff__hit')
     expect(column).toHaveAttribute('height', '170')
     tap(column, stepY(staffStep(67)))
-    expect(notes[0]).toHaveFocus()
-    expect(onChange).toHaveBeenLastCalledWith([67, 64])
+    expect(notes[1]).toHaveFocus()
+    expect(onChange).not.toHaveBeenCalled()
+    tap(column, stepY(staffStep(67)))
+    expect(onChange).toHaveBeenLastCalledWith([61, 67])
   })
 
   it('maps vertical swipes to natural steps and horizontal ones to sharp/flat', () => {
@@ -114,5 +116,6 @@ describe('Staff solution', () => {
     expect(xs.slice(2)).toEqual(xs.slice(0, 2))
     const wrong = screen.getAllByRole('spinbutton').map((n) => n.matches('.staff__note--wrong'))
     expect(wrong).toEqual([true, false])
+    expect(container.querySelector('.staff__note--active')).toBeNull()
   })
 })

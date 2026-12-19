@@ -50,6 +50,7 @@ function App() {
           <>
             <Button
               variant="ghost"
+              className="shell__user"
               onClick={() => {
                 setView('profile')
               }}
