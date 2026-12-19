@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError, logout, me } from '@/api/client.ts'
+import { ApiError, deleteAccount, logout, me } from '@/api/client.ts'
 import App from '@/App.tsx'
 
 vi.mock('@/api/client.ts', async (importOriginal) => ({
@@ -10,6 +10,7 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   scores: vi.fn().mockResolvedValue([]),
   rounds: vi.fn().mockResolvedValue([]),
   leaderboard: vi.fn().mockResolvedValue([]),
+  deleteAccount: vi.fn().mockResolvedValue(undefined),
 }))
 
 const user = { id: 1, username: 'ada' }
@@ -50,5 +51,15 @@ describe('App', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(logout).toHaveBeenCalledOnce()
+  })
+  it('returns to Auth after deleting the account', async () => {
+    vi.mocked(me).mockResolvedValue(user)
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete account…' }))
+    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'pw' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(deleteAccount).toHaveBeenCalledWith('pw')
   })
 })

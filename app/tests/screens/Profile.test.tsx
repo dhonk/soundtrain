@@ -18,7 +18,7 @@ describe('Profile', () => {
   })
 
   it('shows the username', async () => {
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     expect(screen.getByRole('heading', { name: 'ada' })).toBeInTheDocument()
     await screen.findByRole('table')
   })
@@ -28,7 +28,7 @@ describe('Profile', () => {
       { category: 'interval', attempts: 4, correct: 3, streak: 2, best_streak: 5 },
       { category: 'chord', attempts: 6, correct: 2, streak: 0, best_streak: 7 },
     ])
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     const table = await screen.findByRole('table')
     expect(stat('Answered')).toBe('10')
     expect(stat('Accuracy')).toBe('50%')
@@ -48,7 +48,7 @@ describe('Profile', () => {
       { id: 2, category: 'melody', correct: 7, total: 10, finished_at: finished },
       { id: 1, category: 'chord', correct: 10, total: 10, finished_at: finished },
     ])
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     const list = await screen.findByRole('list', { name: 'Recent rounds' })
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(2)
@@ -60,12 +60,12 @@ describe('Profile', () => {
   })
 
   it('shows an empty state without rounds', async () => {
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     expect(await screen.findByText('No rounds yet.')).toBeInTheDocument()
   })
 
   it('shows loading, then hides it', async () => {
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     expect(screen.getByRole('status')).toHaveTextContent(/loading/i)
     await screen.findByRole('table')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
@@ -74,7 +74,7 @@ describe('Profile', () => {
   it('shows an error when scores fail', async () => {
     mockScores.mockRejectedValue(new Error('boom'))
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    render(<Profile username="ada" onBack={vi.fn()} />)
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn.t load/i)
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(logged).toHaveBeenCalled()

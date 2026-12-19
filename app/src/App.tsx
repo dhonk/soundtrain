@@ -35,11 +35,13 @@ function App() {
     )
   }, [])
 
+  const signedOut = () => {
+    setView(null)
+    setSession({ status: 'signedOut' })
+  }
+
   const signOut = () => {
-    logout().then(() => {
-      setView(null)
-      setSession({ status: 'signedOut' })
-    }, fail)
+    logout().then(signedOut, fail)
   }
 
   return (
@@ -80,6 +82,7 @@ function App() {
                 onBack={() => {
                   setView(null)
                 }}
+                onDeleted={signedOut}
               />
             ) : view === null ? (
               <Home onPlay={setView} />

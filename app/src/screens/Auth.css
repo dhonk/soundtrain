@@ -21,21 +21,6 @@
   gap: var(--space-4);
 }
 
-.auth__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-.auth__field input {
-  padding: var(--space-2);
-  background: var(--color-surface-raised);
-  border: var(--border);
-  border-radius: 0;
-  color: var(--color-text);
-}
-
 .auth__error {
   color: var(--color-error);
 }

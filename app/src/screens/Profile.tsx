@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { rounds, scores } from '@/api/client.ts'
 import type { Category, Round, Score } from '@/api/types.ts'
 import { accuracy, TITLES } from '@/games/labels.ts'
+import { AccountSection } from '@/screens/profile/AccountSection.tsx'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Stats } from '@/ui/Stats.tsx'
@@ -14,7 +15,13 @@ type State =
 
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' })
 
-export function Profile({ username, onBack }: { username: string; onBack: () => void }) {
+interface Props {
+  username: string
+  onBack: () => void
+  onDeleted: () => void
+}
+
+export function Profile({ username, onBack, onDeleted }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {
@@ -102,6 +109,7 @@ export function Profile({ username, onBack }: { username: string; onBack: () => 
           )}
         </Card>
       )}
+      <AccountSection onDeleted={onDeleted} />
     </section>
   )
 }

@@ -1,0 +1,21 @@
+.account,
+.account__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.account__actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.account__danger.button,
+.account__danger.button:hover:not(:disabled) {
+  background: var(--color-error);
+  color: var(--color-bg);
+}
+
+.account [role='alert'] {
+  color: var(--color-error);
+}
