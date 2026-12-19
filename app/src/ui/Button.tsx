@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import './Button.css'
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' }
+type Props = ComponentProps<'button'> & { variant?: 'primary' | 'ghost' }
 
 export function Button({ variant = 'primary', className, type = 'button', ...rest }: Props) {
   const classes = ['button', `button--${variant}`, className].filter(Boolean).join(' ')

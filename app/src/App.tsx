@@ -5,7 +5,7 @@ import { Auth } from '@/screens/Auth.tsx'
 import { Game } from '@/screens/Game.tsx'
 import { Home } from '@/screens/Home.tsx'
 import { Profile } from '@/screens/Profile.tsx'
-import { Button } from '@/ui/Button.tsx'
+import { UserMenu } from '@/shell/UserMenu.tsx'
 import './App.css'
 
 type Session =
@@ -47,22 +47,24 @@ function App() {
   return (
     <>
       <header className="shell__header">
-        <h1 className="shell__wordmark">soundtrain</h1>
+        <h1 className="shell__wordmark">
+          <button
+            type="button"
+            onClick={() => {
+              setView(null)
+            }}
+          >
+            soundtrain
+          </button>
+        </h1>
         {session.status === 'signedIn' && (
-          <>
-            <Button
-              variant="ghost"
-              className="shell__user"
-              onClick={() => {
-                setView('profile')
-              }}
-            >
-              {session.user.username}
-            </Button>
-            <Button variant="ghost" onClick={signOut}>
-              Sign out
-            </Button>
-          </>
+          <UserMenu
+            username={session.user.username}
+            onProfile={() => {
+              setView('profile')
+            }}
+            onSignOut={signOut}
+          />
         )}
       </header>
       {session.status === 'signedOut' ? (

@@ -36,26 +36,36 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
-  it('opens Profile from the username and goes back Home', async () => {
+  it('opens Profile from the user menu, then returns Home via Back or the wordmark', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
-    expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    const openProfile = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
+      expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    }
+    await openProfile()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
+    await openProfile()
+    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
     expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
   it('returns to Auth on sign out', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(logout).toHaveBeenCalledOnce()
   })
+
   it('returns to Auth after deleting the account', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete account…' }))
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'pw' } })
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
