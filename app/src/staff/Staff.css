@@ -51,3 +51,13 @@
 .staff__note--wrong {
   color: var(--color-error);
 }
+
+.staff--correct g {
+  animation: staff-jump 400ms ease-out;
+}
+
+@keyframes staff-jump {
+  40% {
+    transform: translateY(-8px);
+  }
+}

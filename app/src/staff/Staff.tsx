@@ -73,6 +73,7 @@ export function Staff(props: StaffProps) {
   const [active, setActive] = useState(0)
   const drag = useRef<{ x: number; y: number; place: boolean; axis?: 'x' | 'y' }>(null)
   const width = noteX(Math.max(notes.length + editable.length, 2) - 0.5) + MARGIN
+  const correct = solution.length > 0 && editable.every((m, i) => m === solution[i])
   const label = notes.length ? `Staff: ${notes.map(pitchName).join(', ')}` : 'Empty staff'
   const set = (i: number, midi: Midi) => {
     onChange?.(
@@ -109,7 +110,9 @@ export function Staff(props: StaffProps) {
     <svg
       role={editable.length ? 'group' : 'img'}
       aria-label={label}
-      className={editable.length ? 'staff staff--editable' : 'staff'}
+      className={['staff', editable.length && 'staff--editable', correct && 'staff--correct']
+        .filter(Boolean)
+        .join(' ')}
       viewBox={`0 0 ${String(width)} ${String(HEIGHT)}`}
       onPointerDown={(e) => {
         const note = (e.target as Element).closest<SVGGElement>('.staff__note--editable')

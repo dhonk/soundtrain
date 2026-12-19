@@ -112,6 +112,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     )
   }
 
+  const wrong = state.status === 'answered' && !state.result.correct
   return (
     <section className="game">
       <header className="game__header">
@@ -147,7 +148,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         </Card>
       )}
       {(state.status === 'asking' || state.status === 'answered') && (
-        <Card className="game__card">
+        <Card className={wrong ? 'game__card game__card--wrong' : 'game__card'}>
           <Button
             variant="ghost"
             className="game__icon"

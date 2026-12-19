@@ -140,6 +140,21 @@ describe('Game', () => {
     expect(screen.getByRole('button', { name: 'Major' })).toBeDisabled()
   })
 
+  it('shakes the card only after a wrong answer', async () => {
+    vi.mocked(answer).mockResolvedValueOnce({ correct: false, solution: 'maj', score })
+    vi.mocked(answer).mockResolvedValueOnce({ correct: true, solution: 'maj', score })
+    const { container } = render(<Game category="chord" onBack={vi.fn()} />)
+    const card = () => container.querySelector('.game__card')
+    fireEvent.click(await screen.findByRole('button', { name: 'Minor' }))
+    expect(card()).not.toHaveClass('game__card--wrong')
+    await screen.findByRole('button', { name: 'Next' })
+    expect(card()).toHaveClass('game__card--wrong')
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+    await screen.findByRole('button', { name: 'Next' })
+    expect(card()).not.toHaveClass('game__card--wrong')
+  })
+
   it('plays feedback for the result', async () => {
     vi.mocked(answer).mockResolvedValue({ correct: false, solution: 'maj', score })
     render(<Game category="chord" onBack={vi.fn()} />)
