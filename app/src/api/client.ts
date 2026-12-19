@@ -1,4 +1,13 @@
-import type { AnswerResult, Category, LeaderboardEntry, Question, Score, User } from './types.ts'
+import type {
+  AnswerResult,
+  Category,
+  LeaderboardEntry,
+  Question,
+  Round,
+  RoundInput,
+  Score,
+  User,
+} from './types.ts'
 
 export class ApiError extends Error {
   readonly status: number
@@ -41,3 +50,7 @@ export const answer = (id: number, guess: number[] | string): Promise<AnswerResu
 export const scores = (): Promise<Score[]> => request('GET', '/scores')
 
 export const leaderboard = (): Promise<LeaderboardEntry[]> => request('GET', '/leaderboard')
+
+export const saveRound = (round: RoundInput): Promise<Round> => request('POST', '/rounds', round)
+
+export const rounds = (): Promise<Round[]> => request('GET', '/rounds')
