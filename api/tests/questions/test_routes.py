@@ -7,6 +7,7 @@ from sqlalchemy import Engine
 from sqlmodel import Session
 
 from app.db.models import Question
+from app.theory.keys import LEVELS
 from tests.conftest import sign_in
 
 QUESTIONS = "/api/questions"
@@ -53,7 +54,7 @@ def test_signed_out_is_401(client: TestClient) -> None:
 def test_create_returns_question_without_solution(user: TestClient, category: str) -> None:
     body = _create(user, category)
 
-    assert set(body) == {"id", "category", "play", "shown", "choices", "answer_length"}
+    assert set(body) == {"id", "category", "play", "shown", "choices", "answer_length", "level"}
     assert body["category"] == category
 
 
@@ -118,3 +119,30 @@ def test_score_counts_answers_in_category(user: TestClient) -> None:
         "streak": 2,
         "best_streak": 2,
     }
+
+
+def _play(client: TestClient, category: str, right: bool) -> int:
+    """Answer a new question; return the level it was asked at."""
+    question = _create(client, category)
+    solution = _solution(client, question["id"])
+    _answer(client, question["id"], solution if right else _wrong(solution))
+    return question["level"]
+
+
+def test_level_rises_per_correct_answer_and_caps(user: TestClient) -> None:
+    levels = [_play(user, "melody", right) for right in [False, True, False, True]]
+
+    assert levels == [1, 1, 2, 2]
+    assert _create(user, "melody")["level"] == 3
+    for _ in range(len(LEVELS)):
+        _play(user, "melody", True)
+    assert _create(user, "melody")["level"] == len(LEVELS)
+
+
+def test_level_is_per_category_and_user(user: TestClient) -> None:
+    _play(user, "interval", True)
+
+    assert _create(user, "interval")["level"] == 2
+    assert _create(user, "chord")["level"] == 1
+    sign_in(user, "bob")
+    assert _create(user, "interval")["level"] == 1

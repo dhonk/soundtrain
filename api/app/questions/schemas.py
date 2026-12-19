@@ -16,6 +16,7 @@ class QuestionOut(BaseModel):
     shown: list[int]
     choices: list[str]
     answer_length: int
+    level: int
 
 
 class Answer(BaseModel):

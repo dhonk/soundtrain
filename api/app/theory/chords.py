@@ -12,6 +12,12 @@ QUALITY_OFFSETS: dict[Quality, tuple[int, ...]] = {
     "m7": (0, 3, 7, 10),
 }
 
+QUALITY_LEVELS: tuple[tuple[Quality, ...], ...] = (
+    ("maj", "min"),
+    ("maj", "min", "dim", "aug"),
+    tuple(QUALITY_OFFSETS),
+)
+
 
 def chord(root: int, quality: Quality) -> list[int]:
     return [root + offset for offset in QUALITY_OFFSETS[quality]]

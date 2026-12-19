@@ -7,7 +7,7 @@ from app.auth.routes import CurrentUser, DbSession, user_id
 from app.db.models import Question
 from app.questions.generators import GENERATORS
 from app.questions.schemas import Answer, AnswerOut, QuestionCreate, QuestionOut
-from app.scores.stats import user_score
+from app.scores.stats import user_level, user_score
 
 router = APIRouter(prefix="/questions")
 _rng = Random()  # noqa: S311 - ear training, not crypto
@@ -21,8 +21,10 @@ def _well_formed(question: Question, guess: list[int] | str) -> bool:
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_question(body: QuestionCreate, user: CurrentUser, db: DbSession) -> QuestionOut:
-    generated = GENERATORS[body.category](_rng)
-    question = Question(user_id=user_id(user), category=body.category, **asdict(generated))
+    uid = user_id(user)
+    level = user_level(db, uid, body.category)
+    generated = GENERATORS[body.category](_rng, level)
+    question = Question(user_id=uid, category=body.category, level=level, **asdict(generated))
     db.add(question)
     db.commit()
     return QuestionOut.model_validate(question, from_attributes=True)
