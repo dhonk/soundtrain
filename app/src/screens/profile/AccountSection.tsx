@@ -102,7 +102,6 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
         </form>
       ) : (
         <Button
-          variant="ghost"
           className="account__danger"
           onClick={() => {
             setConfirming(true)
@@ -111,11 +110,7 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
           Delete account…
         </Button>
       )}
-      {notice && (
-        <p className={`account__${notice.role}`} role={notice.role}>
-          {notice.text}
-        </p>
-      )}
+      {notice && <p role={notice.role}>{notice.text}</p>}
     </Card>
   )
 }

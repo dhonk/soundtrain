@@ -10,11 +10,12 @@
   gap: var(--space-4);
 }
 
-.account__danger.button {
+.account__danger.button,
+.account__danger.button:hover:not(:disabled) {
   background: var(--color-error);
   color: var(--color-bg);
 }
 
-.account__alert {
+.account [role='alert'] {
   color: var(--color-error);
 }

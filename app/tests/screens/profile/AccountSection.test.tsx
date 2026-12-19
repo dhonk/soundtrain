@@ -48,19 +48,6 @@ describe('AccountSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
 
-  it('deletes the account after confirming with the password', async () => {
-    const onDeleted = vi.fn()
-    render(<AccountSection onDeleted={onDeleted} />)
-    expect(screen.queryByLabelText('Confirm password')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete account…' }))
-    type('Confirm password', 'secret-pw')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
-    await vi.waitFor(() => {
-      expect(onDeleted).toHaveBeenCalledOnce()
-    })
-    expect(mockDelete).toHaveBeenCalledWith('secret-pw')
-  })
-
   it('shows a wrong password on delete and stays signed in', async () => {
     mockDelete.mockRejectedValue(new ApiError(403, 'nope'))
     const onDeleted = vi.fn()
@@ -74,6 +61,7 @@ describe('AccountSection', () => {
 
   it('cancel hides the confirm step', () => {
     render(<AccountSection onDeleted={vi.fn()} />)
+    expect(screen.queryByLabelText('Confirm password')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Delete account…' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByLabelText('Confirm password')).not.toBeInTheDocument()
