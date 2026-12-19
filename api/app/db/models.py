@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlmodel import JSON, Column, Field, SQLModel
 
 
@@ -22,3 +24,12 @@ class Question(SQLModel, table=True):
     answer_length: int
     solution: list[int] | str = Field(sa_column=Column(JSON))
     correct: bool | None = None
+
+
+class Round(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    category: str
+    correct: int
+    total: int
+    finished_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

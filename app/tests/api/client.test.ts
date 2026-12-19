@@ -26,6 +26,8 @@ const question = {
 }
 const result = { correct: true, solution: 'maj', score }
 const entry = { username: 'ann', correct: 3 }
+const roundIn = { category: 'chord', correct: 7, total: 10 } as const
+const round = { id: 2, ...roundIn, finished_at: '2026-01-01T00:00:00Z' }
 
 describe('api client', () => {
   it.each([
@@ -44,6 +46,8 @@ describe('api client', () => {
     [() => api.answer(7, 'maj'), '/questions/7/answer', 'POST', { guess: 'maj' }, 200, result],
     [() => api.scores(), '/scores', 'GET', undefined, 200, [score]],
     [() => api.leaderboard(), '/leaderboard', 'GET', undefined, 200, [entry]],
+    [() => api.saveRound(roundIn), '/rounds', 'POST', roundIn, 201, round],
+    [() => api.rounds(), '/rounds', 'GET', undefined, 200, [round]],
   ] as const)('$1', async (call, path, method, body, status, response) => {
     const fetchMock = stubFetch(status, response)
     await expect(call()).resolves.toEqual(response)

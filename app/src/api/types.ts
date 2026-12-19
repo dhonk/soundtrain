@@ -32,3 +32,14 @@ export interface LeaderboardEntry {
   username: string
   correct: number
 }
+
+export interface RoundInput {
+  category: Category
+  correct: number
+  total: number
+}
+
+export interface Round extends RoundInput {
+  id: number
+  finished_at: string
+}
