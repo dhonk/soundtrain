@@ -1,21 +1,26 @@
 import { useEffect, useState } from 'react'
-import { scores } from '@/api/client.ts'
-import type { Category, Score } from '@/api/types.ts'
+import { rounds, scores } from '@/api/client.ts'
+import type { Category, Round, Score } from '@/api/types.ts'
 import { accuracy, TITLES } from '@/games/labels.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Stats } from '@/ui/Stats.tsx'
 import './Profile.css'
 
-type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; scores: Score[] }
+type State =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; scores: Score[]; rounds: Round[] }
+
+const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' })
 
 export function Profile({ username, onBack }: { username: string; onBack: () => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {
-    scores().then(
-      (result) => {
-        setState({ status: 'ready', scores: result })
+    Promise.all([scores(), rounds()]).then(
+      ([scores, rounds]) => {
+        setState({ status: 'ready', scores, rounds })
       },
       (error: unknown) => {
         console.error(error)
@@ -73,6 +78,28 @@ export function Profile({ username, onBack }: { username: string; onBack: () => 
               })}
             </tbody>
           </table>
+        </Card>
+      )}
+      {state.status === 'ready' && (
+        <Card className="profile__section">
+          <h3 id="profile-rounds">Recent rounds</h3>
+          {state.rounds.length === 0 ? (
+            <p>No rounds yet.</p>
+          ) : (
+            <ul className="profile__rounds" aria-labelledby="profile-rounds">
+              {state.rounds.map((round) => (
+                <li key={round.id}>
+                  <span>{TITLES[round.category]}</span>
+                  <span>
+                    {round.correct}/{round.total}
+                  </span>
+                  <time dateTime={round.finished_at}>
+                    {when.format(new Date(round.finished_at))}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       )}
     </section>
