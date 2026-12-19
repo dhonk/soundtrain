@@ -11,10 +11,13 @@
   margin-right: auto;
 }
 
-.shell__user {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.shell__wordmark button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 .shell__main {

@@ -11,7 +11,9 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   rounds: vi.fn().mockResolvedValue([]),
   leaderboard: vi.fn().mockResolvedValue([]),
   deleteAccount: vi.fn().mockResolvedValue(undefined),
+  createQuestion: vi.fn(() => new Promise(() => undefined)),
 }))
+vi.mock('@/audio/player.ts', () => ({ play: vi.fn(), playFeedback: vi.fn() }))
 
 const user = { id: 1, username: 'ada' }
 
@@ -36,10 +38,24 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
-  it('opens Profile from the username and goes back Home', async () => {
+  it('returns Home from Profile and Game via the wordmark', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
+    expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Play Chords' }))
+    expect(await screen.findByRole('heading', { name: 'Chords' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
+    expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
+  })
+
+  it('opens Profile from the user menu and goes back Home', async () => {
+    vi.mocked(me).mockResolvedValue(user)
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
     expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
@@ -48,14 +64,17 @@ describe('App', () => {
   it('returns to Auth on sign out', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(logout).toHaveBeenCalledOnce()
   })
+
   it('returns to Auth after deleting the account', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete account…' }))
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'pw' } })
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
