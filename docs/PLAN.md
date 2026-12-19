@@ -28,6 +28,8 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
   username 3–32 chars `[a-z0-9_]`, password ≥ 8 chars, else 422.
 - `POST /auth/login` → 200 `User`, sets cookie; 401 on bad credentials.
 - `POST /auth/logout` → 204, clears cookie. `GET /auth/me` → 200 `User` or 401.
+- `POST /auth/password` `{current, new}` → 204, ends other sessions. 403 wrong password; 422.
+- `DELETE /auth/me` `{password}` → 204, deletes the user and their data, clears cookie. 403.
 - `User`: `{id, username}`.
 - `POST /questions` `{category}` → 201 `Question`. 401 if signed out.
 - `Question`: `{id, category, play: int[][], shown: int[], choices: str[], answer_length: int}`.
@@ -39,6 +41,8 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
   401 if signed out.
 - `GET /scores` → 200 `Score[]`, one per category.
   `Score`: `{category, attempts, correct, streak, best_streak}`.
+- `POST /rounds` `{category, correct, total}` → 201 `Round`. `GET /rounds` → 200 last 20, newest first.
+  `Round`: `{id, category, correct, total, finished_at}` (UTC).
 
 ## Layout
 
