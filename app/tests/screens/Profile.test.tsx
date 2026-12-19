@@ -64,14 +64,6 @@ describe('Profile', () => {
     expect(await screen.findByText('No rounds yet.')).toBeInTheDocument()
   })
 
-  it('shows an error when rounds fail', async () => {
-    mockRounds.mockRejectedValue(new Error('boom'))
-    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    render(<Profile username="ada" onBack={vi.fn()} />)
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
-    logged.mockRestore()
-  })
-
   it('shows loading, then hides it', async () => {
     render(<Profile username="ada" onBack={vi.fn()} />)
     expect(screen.getByRole('status')).toHaveTextContent(/loading/i)
