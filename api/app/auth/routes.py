@@ -4,26 +4,36 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session, col, delete, select
 
 from app.auth.passwords import hash_password, verify_password
 from app.db.engine import get_session
-from app.db.models import AuthSession, User
+from app.db.models import AuthSession, Question, Round, User
 
 COOKIE = "session"
 
 router = APIRouter(prefix="/auth")
 DbSession = Annotated[Session, Depends(get_session)]
 Token = Annotated[str | None, Cookie(alias=COOKIE)]
+Password = Annotated[str, Field(min_length=8)]
 
 
 class Register(BaseModel):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-z0-9_]+$")
-    password: str = Field(min_length=8)
+    password: Password
 
 
 class Login(BaseModel):
     username: str
+    password: str
+
+
+class PasswordChange(BaseModel):
+    current: str
+    new: Password
+
+
+class DeleteAccount(BaseModel):
     password: str
 
 
@@ -47,6 +57,11 @@ def user_id(user: User) -> int:
     if user.id is None:
         raise RuntimeError("User has no id")
     return user.id
+
+
+def _check_password(user: User, password: str) -> None:
+    if not verify_password(password, user.password_hash):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
 def _sign_in(db: Session, user: User, response: Response) -> UserOut:
@@ -83,6 +98,28 @@ def logout(db: DbSession, response: Response, token: Token = None) -> None:
     if auth:
         db.delete(auth)
         db.commit()
+    response.delete_cookie(COOKIE, httponly=True, samesite="lax")
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(body: PasswordChange, user: CurrentUser, db: DbSession, token: Token) -> None:
+    _check_password(user, body.current)
+    user.password_hash = hash_password(body.new)
+    db.add(user)
+    owned = col(AuthSession.user_id) == user_id(user)
+    db.exec(delete(AuthSession).where(owned, col(AuthSession.token) != token))
+    db.commit()
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    body: DeleteAccount, user: CurrentUser, db: DbSession, response: Response
+) -> None:
+    _check_password(user, body.password)
+    for model in (AuthSession, Question, Round):
+        db.exec(delete(model).where(col(model.user_id) == user_id(user)))
+    db.delete(user)
+    db.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="lax")
 
 

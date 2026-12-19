@@ -19,7 +19,11 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -40,6 +44,12 @@ export const login = (username: string, password: string): Promise<User> =>
 export const logout = (): Promise<void> => request('POST', '/auth/logout')
 
 export const me = (): Promise<User> => request('GET', '/auth/me')
+
+export const changePassword = (current: string, next: string): Promise<void> =>
+  request('POST', '/auth/password', { current, new: next })
+
+export const deleteAccount = (password: string): Promise<void> =>
+  request('DELETE', '/auth/me', { password })
 
 export const createQuestion = (category: Category): Promise<Question> =>
   request('POST', '/questions', { category })

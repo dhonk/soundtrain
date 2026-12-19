@@ -1,11 +1,18 @@
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlmodel import Session, select
+
+from app.db.models import AuthSession, Question, Round, User
 
 CREDS = {"username": "ann_1", "password": "x" * 8}
 
 REGISTER = "/api/auth/register"
+CHANGE = "/api/auth/password"
+NEW = "y" * 8
 
 
 def test_register_returns_user_and_sets_cookie(client: TestClient) -> None:
@@ -93,3 +100,75 @@ def test_logout_clears_cookie_and_session(client: TestClient) -> None:
 
 def test_logout_without_session_is_204(client: TestClient) -> None:
     assert client.post("/api/auth/logout").status_code == 204
+
+
+def _two_sessions(client: TestClient) -> tuple[str, str]:
+    client.post(REGISTER, json=CREDS)
+    other = client.cookies["session"]
+    client.post("/api/auth/login", json=CREDS)
+    return other, client.cookies["session"]
+
+
+def _me_status(client: TestClient, token: str) -> int:
+    client.cookies.clear()
+    client.cookies.set("session", token)
+    return client.get("/api/auth/me").status_code
+
+
+def _delete(client: TestClient, password: str) -> int:
+    return client.request("DELETE", "/api/auth/me", json={"password": password}).status_code
+
+
+def test_change_password_switches_login_and_keeps_only_current_session(
+    client: TestClient,
+) -> None:
+    other, current = _two_sessions(client)
+
+    response = client.post(CHANGE, json={"current": CREDS["password"], "new": NEW})
+
+    assert response.status_code == 204
+    assert _me_status(client, other) == 401
+    assert _me_status(client, current) == 200
+    assert client.post("/api/auth/login", json=CREDS).status_code == 401
+    assert client.post("/api/auth/login", json={**CREDS, "password": NEW}).status_code == 200
+
+
+def test_change_password_wrong_current_is_403(client: TestClient) -> None:
+    client.post(REGISTER, json=CREDS)
+
+    assert client.post(CHANGE, json={"current": "z" * 8, "new": NEW}).status_code == 403
+    assert client.post("/api/auth/login", json=CREDS).status_code == 200
+
+
+def test_change_password_short_new_is_422(client: TestClient) -> None:
+    client.post(REGISTER, json=CREDS)
+
+    body = {"current": CREDS["password"], "new": "y" * 7}
+    assert client.post(CHANGE, json=body).status_code == 422
+
+
+def test_account_signed_out_is_401(client: TestClient) -> None:
+    assert client.post(CHANGE, json={"current": CREDS["password"], "new": NEW}).status_code == 401
+    assert _delete(client, CREDS["password"]) == 401
+
+
+def test_delete_removes_user_and_rows(client: TestClient) -> None:
+    client.post(REGISTER, json=CREDS)
+    client.post("/api/questions", json={"category": "interval"})
+    client.post("/api/rounds", json={"category": "chord", "correct": 1, "total": 10})
+
+    assert _delete(client, CREDS["password"]) == 204
+
+    assert "session" not in client.cookies
+    engine: Engine = cast(FastAPI, client.app).state.engine
+    with Session(engine) as db:
+        for model in (User, AuthSession, Question, Round):
+            assert db.exec(select(model)).first() is None
+    assert client.post(REGISTER, json=CREDS).status_code == 201
+
+
+def test_delete_wrong_password_is_403(client: TestClient) -> None:
+    client.post(REGISTER, json=CREDS)
+
+    assert _delete(client, "z" * 8) == 403
+    assert client.get("/api/auth/me").status_code == 200
