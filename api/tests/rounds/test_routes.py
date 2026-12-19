@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,27 +7,24 @@ from fastapi.testclient import TestClient
 from tests.conftest import sign_in
 
 ROUNDS = "/api/rounds"
+BODY = {"category": "melody", "correct": 7, "total": 10}
 
 
-def _save(client: TestClient, correct: int = 7, total: int = 10) -> int:
-    body = {"category": "chord", "correct": correct, "total": total}
-    response = client.post(ROUNDS, json=body)
+def _save(client: TestClient) -> dict[str, Any]:
+    response = client.post(ROUNDS, json=BODY)
     assert response.status_code == 201
-    return response.json()["id"]
+    return response.json()
 
 
 def test_signed_out_is_401(client: TestClient) -> None:
-    body = {"category": "chord", "correct": 1, "total": 10}
-    assert client.post(ROUNDS, json=body).status_code == 401
+    assert client.post(ROUNDS, json=BODY).status_code == 401
     assert client.get(ROUNDS).status_code == 401
 
 
 def test_create_returns_round(client: TestClient) -> None:
     sign_in(client)
-    response = client.post(ROUNDS, json={"category": "melody", "correct": 7, "total": 10})
+    data = _save(client)
 
-    assert response.status_code == 201
-    data = response.json()
     assert set(data) == {"id", "category", "correct", "total", "finished_at"}
     assert (data["category"], data["correct"], data["total"]) == ("melody", 7, 10)
     finished = datetime.fromisoformat(data["finished_at"])
@@ -50,7 +48,7 @@ def test_invalid_round_is_422(client: TestClient, body: dict[str, object]) -> No
 
 def test_list_is_newest_first_and_limited(client: TestClient) -> None:
     sign_in(client)
-    ids = [_save(client, correct=i % 10) for i in range(22)]
+    ids = [_save(client)["id"] for _ in range(22)]
 
     response = client.get(ROUNDS)
 
@@ -62,6 +60,6 @@ def test_list_shows_only_own_rounds(client: TestClient) -> None:
     sign_in(client)
     _save(client)
     sign_in(client, "bob")
-    own = _save(client)
+    own = _save(client)["id"]
 
     assert [r["id"] for r in client.get(ROUNDS).json()] == [own]
