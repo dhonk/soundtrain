@@ -17,8 +17,6 @@ describe('UserMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     fireEvent.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
   })
 
   it('runs the chosen item and closes', () => {

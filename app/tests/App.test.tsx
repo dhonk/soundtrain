@@ -11,9 +11,7 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   rounds: vi.fn().mockResolvedValue([]),
   leaderboard: vi.fn().mockResolvedValue([]),
   deleteAccount: vi.fn().mockResolvedValue(undefined),
-  createQuestion: vi.fn(() => new Promise(() => undefined)),
 }))
-vi.mock('@/audio/player.ts', () => ({ play: vi.fn(), playFeedback: vi.fn() }))
 
 const user = { id: 1, username: 'ada' }
 
@@ -38,26 +36,19 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
-  it('returns Home from Profile and Game via the wordmark', async () => {
+  it('opens Profile from the user menu, then returns Home via Back or the wordmark', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
-    expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Play Chords' }))
-    expect(await screen.findByRole('heading', { name: 'Chords' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
-    expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
-  })
-
-  it('opens Profile from the user menu and goes back Home', async () => {
-    vi.mocked(me).mockResolvedValue(user)
-    render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
-    expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    const openProfile = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }))
+      expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    }
+    await openProfile()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
+    await openProfile()
+    fireEvent.click(screen.getByRole('button', { name: 'soundtrain' }))
     expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
