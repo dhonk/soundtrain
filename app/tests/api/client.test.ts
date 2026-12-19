@@ -36,6 +36,22 @@ describe('api client', () => {
     [() => api.logout(), '/auth/logout', 'POST', undefined, 204, undefined],
     [() => api.me(), '/auth/me', 'GET', undefined, 200, user],
     [
+      () => api.changePassword('password1', 'password2'),
+      '/auth/password',
+      'POST',
+      { current: 'password1', new: 'password2' },
+      204,
+      undefined,
+    ],
+    [
+      () => api.deleteAccount('password1'),
+      '/auth/me',
+      'DELETE',
+      { password: 'password1' },
+      204,
+      undefined,
+    ],
+    [
       () => api.createQuestion('interval'),
       '/questions',
       'POST',
