@@ -147,7 +147,13 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         </Card>
       )}
       {(state.status === 'asking' || state.status === 'answered') && (
-        <Card className="game__card">
+        <Card
+          className={
+            state.status === 'answered' && !state.result.correct
+              ? 'game__card game__card--wrong'
+              : 'game__card'
+          }
+        >
           <Button
             variant="ghost"
             className="game__icon"

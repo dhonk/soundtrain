@@ -22,6 +22,27 @@
   gap: var(--space-4);
 }
 
+.game__card--wrong {
+  animation: game-shake 350ms ease-in-out;
+}
+
+@keyframes game-shake {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game__card--wrong {
+    animation: none;
+  }
+}
+
 .game__card > * {
   margin: 0;
 }

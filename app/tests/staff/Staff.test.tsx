@@ -111,4 +111,14 @@ describe('Staff solution', () => {
     expect(wrong).toEqual([true, false])
     expect(container.querySelector('.staff__note--active')).toBeNull()
   })
+
+  it('makes the notes jump only when every note is correct', () => {
+    const { rerender } = render(<Staff notes={[]} editable={[64, 67]} />)
+    const staff = screen.getByRole('group')
+    expect(staff).not.toHaveClass('staff--correct')
+    rerender(<Staff notes={[]} editable={[64, 67]} solution={[65, 67]} />)
+    expect(staff).not.toHaveClass('staff--correct')
+    rerender(<Staff notes={[]} editable={[64, 67]} solution={[64, 67]} />)
+    expect(staff).toHaveClass('staff--correct')
+  })
 })
