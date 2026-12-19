@@ -37,12 +37,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .game__card--wrong {
-    animation: none;
-  }
-}
-
 .game__card > * {
   margin: 0;
 }

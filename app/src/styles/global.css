@@ -37,5 +37,6 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0s !important;
+    animation: none !important;
   }
 }

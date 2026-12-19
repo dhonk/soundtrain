@@ -61,9 +61,3 @@
     transform: translateY(-8px);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .staff--correct g {
-    animation: none;
-  }
-}
