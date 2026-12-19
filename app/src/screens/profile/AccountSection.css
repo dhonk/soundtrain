@@ -1,0 +1,20 @@
+.account,
+.account__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.account__actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.account__danger.button {
+  background: var(--color-error);
+  color: var(--color-bg);
+}
+
+.account__alert {
+  color: var(--color-error);
+}

@@ -3,6 +3,7 @@ import { ApiError, login, register } from '@/api/client.ts'
 import type { User } from '@/api/types.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
+import { Field } from '@/ui/Field.tsx'
 import './Auth.css'
 
 const ERRORS: Partial<Record<number, string>> = {
@@ -36,29 +37,25 @@ export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
       <Card className="auth__card">
         <h1 className="auth__title">{isLogin ? 'Sign in' : 'Create account'}</h1>
         <form className="auth__form" onSubmit={(event) => void submit(event)}>
-          <label className="auth__field">
-            Username
-            <input
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value)
-              }}
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label className="auth__field">
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value)
-              }}
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              required
-            />
-          </label>
+          <Field
+            label="Username"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value)
+            }}
+            autoComplete="username"
+            required
+          />
+          <Field
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value)
+            }}
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            required
+          />
           {error && (
             <p className="auth__error" role="alert">
               {error}
