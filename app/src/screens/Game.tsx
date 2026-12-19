@@ -3,7 +3,7 @@ import { answer, createQuestion, scores } from '@/api/client.ts'
 import type { AnswerResult, Category, Question, Score } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
-import { CHORD_LABELS, TITLES } from '@/games/labels.ts'
+import { accuracy, CHORD_LABELS, TITLES } from '@/games/labels.ts'
 import { pitchName } from '@/music/pitch.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
@@ -49,8 +49,8 @@ function Feedback({ result, onNext }: { result: AnswerResult; onNext: () => void
 /** One question at a time for a category: listen, answer, see feedback, next. */
 export function Game({ category, onBack }: { category: Category; onBack: () => void }) {
   const [state, setState] = useState<State>({ status: 'loading' })
-  const [number, setNumber] = useState(1)
-  const [tally, setTally] = useState({ answered: 0, correct: 0 })
+  const [questionNo, setQuestionNo] = useState(1)
+  const [tally, setTally] = useState({ attempts: 0, correct: 0 })
   const [score, setScore] = useState<Score>()
 
   useEffect(() => {
@@ -75,21 +75,21 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
     return () => {
       cancelled = true
     }
-  }, [category, number])
+  }, [category, questionNo])
 
   const next = () => {
-    if (number === ROUND) {
+    if (questionNo === ROUND) {
       setState({ status: 'done' })
       return
     }
     setState({ status: 'loading' })
-    setNumber((n) => n + 1)
+    setQuestionNo((n) => n + 1)
   }
 
   const playAgain = () => {
     setState({ status: 'loading' })
-    setTally({ answered: 0, correct: 0 })
-    setNumber(1)
+    setTally({ attempts: 0, correct: 0 })
+    setQuestionNo(1)
   }
 
   const submit = (question: Question, guess: number[] | string) => {
@@ -98,7 +98,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
       (result) => {
         setState({ status: 'answered', question, result })
         setScore(result.score)
-        setTally((t) => ({ answered: t.answered + 1, correct: t.correct + Number(result.correct) }))
+        setTally((t) => ({ attempts: t.attempts + 1, correct: t.correct + Number(result.correct) }))
         playFeedback(result.correct).catch(console.error)
       },
       (error: unknown) => {
@@ -107,9 +107,6 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
       },
     )
   }
-
-  const { answered, correct } = tally
-  const roundAccuracy = answered ? `${String(Math.round((correct / answered) * 100))}%` : '—'
 
   return (
     <section className="game">
@@ -127,8 +124,8 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
                   ['Best', score.best_streak],
                 ] as const)
               : []),
-            ['Accuracy', roundAccuracy],
-            ['Round', `${String(number)}/${String(ROUND)}`],
+            ['Accuracy', accuracy(tally)],
+            ['Round', `${String(questionNo)}/${String(ROUND)}`],
           ]}
         />
       </header>
@@ -138,7 +135,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         <Card className="game__card">
           <h3>Round complete</h3>
           <p>
-            {correct}/{ROUND} correct
+            {tally.correct}/{ROUND} correct
           </p>
           <Button autoFocus onClick={playAgain}>
             Play again

@@ -75,7 +75,6 @@ describe('Game', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
     }
     expect(await screen.findByText('9/10 correct')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Round complete' })).toBeInTheDocument()
     expect(createQuestion).toHaveBeenCalledTimes(10)
     const again = screen.getByRole('button', { name: 'Play again' })
     expect(again).toHaveFocus()

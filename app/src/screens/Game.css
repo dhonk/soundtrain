@@ -22,8 +22,7 @@
   gap: var(--space-4);
 }
 
-.game__card > h3,
-.game__card > p {
+.game__card > * {
   margin: 0;
 }
 
