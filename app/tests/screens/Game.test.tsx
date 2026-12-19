@@ -172,10 +172,11 @@ describe('Game', () => {
     expect(createQuestion).toHaveBeenCalledTimes(2)
   })
 
-  it('shows how to play', async () => {
+  it('shows how to play by keys and by touch', async () => {
     vi.mocked(createQuestion).mockResolvedValue({ ...question, category: 'melody', shown: [60] })
     render(<Game category="melody" onBack={vi.fn()} />)
-    expect(await screen.findByText(/flat\/sharp/)).toBeInTheDocument()
+    expect(await screen.findByText(/Enter submit/)).toBeInTheDocument()
+    expect(screen.getByText(/swipe ←→ flat\/sharp/)).toBeInTheDocument()
   })
 
   it('shows an alert when loading fails', async () => {

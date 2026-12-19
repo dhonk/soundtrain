@@ -4,6 +4,15 @@
   color: var(--color-text);
 }
 
+.staff--editable {
+  touch-action: none;
+  user-select: none;
+}
+
+.staff__hit {
+  fill: transparent;
+}
+
 .staff__line,
 .staff__ledger {
   stroke: var(--color-text-muted);
@@ -34,7 +43,7 @@
   outline: none;
 }
 
-.staff__note--editable:focus-visible .staff__head {
+.staff__note--active .staff__head {
   stroke: var(--color-text);
   stroke-width: 3;
 }

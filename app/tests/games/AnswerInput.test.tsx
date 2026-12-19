@@ -41,6 +41,17 @@ describe('AnswerInput', () => {
     expect(onSubmit).toHaveBeenCalledWith([66])
   })
 
+  it('moves the active note by swiping the staff', () => {
+    const onSubmit = renderInput({ ...base, shown: [60], answer_length: 1 })
+    const staff = screen.getByRole('group')
+    staff.getBoundingClientRect = () => ({ top: 0, height: 170 }) as DOMRect
+    fireEvent.pointerDown(staff, { clientX: 0, clientY: 100 })
+    fireEvent.pointerMove(staff, { clientX: 0, clientY: 50 })
+    fireEvent.pointerUp(staff, { clientX: 0, clientY: 50 })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledWith([67])
+  })
+
   it('ignores keys when disabled', () => {
     const onSubmit = renderInput(base, true)
     fireEvent.keyDown(window, { key: 'ArrowUp' })

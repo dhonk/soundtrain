@@ -75,3 +75,41 @@
   width: 1.5rem;
   height: 1.5rem;
 }
+
+.game__swipe {
+  display: none;
+}
+
+@media (hover: none) {
+  .game__keys {
+    display: none;
+  }
+
+  .game__swipe {
+    display: inline;
+  }
+}
+
+@media (max-width: 40rem) {
+  .game,
+  .game__card {
+    gap: var(--space-2);
+  }
+
+  .game__header {
+    flex-wrap: wrap;
+  }
+
+  .game__stats {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .game__stats dd {
+    font-size: var(--font-size-md);
+  }
+
+  .game__card.card {
+    padding: var(--space-4) var(--space-2);
+  }
+}

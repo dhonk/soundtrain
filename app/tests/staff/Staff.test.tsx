@@ -43,10 +43,22 @@ describe('Staff', () => {
 
 function renderEditable(editable: number[]) {
   const onChange = vi.fn<(next: number[]) => void>()
-  const { container } = render(<Staff notes={[60]} editable={editable} onChange={onChange} />)
+  const onMove = vi.fn<(move: string) => void>()
+  const { container } = render(
+    <Staff notes={[60]} editable={editable} onChange={onChange} onMove={onMove} />,
+  )
   const svg = within(container).getByRole('group')
   svg.getBoundingClientRect = () => ({ top: 0, height: 170 }) as DOMRect // viewBox height
-  return { onChange, svg, notes: screen.getAllByRole('spinbutton') }
+  const tap = (target: Element, clientY: number) => {
+    fireEvent.pointerDown(target, { clientX: 0, clientY })
+    fireEvent.pointerUp(target, { clientX: 0, clientY })
+  }
+  const swipe = (dx: number, dy: number) => {
+    fireEvent.pointerDown(svg, { clientX: 50, clientY: 80 })
+    fireEvent.pointerMove(svg, { clientX: 50 + dx, clientY: 80 + dy })
+    fireEvent.pointerUp(svg, { clientX: 50 + dx, clientY: 80 + dy })
+  }
+  return { onChange, onMove, svg, tap, swipe, notes: screen.getAllByRole('spinbutton') }
 }
 
 describe('Staff editable notes', () => {
@@ -56,13 +68,42 @@ describe('Staff editable notes', () => {
     for (const n of notes) expect(n).toHaveAttribute('tabindex', '0')
   })
 
-  it('sets the focused note to the clicked natural pitch', () => {
-    const { notes, svg, onChange } = renderEditable([64, 64])
+  it('sets the focused note to the tapped natural pitch', () => {
+    const { notes, svg, tap, onChange, onMove } = renderEditable([64, 64])
     fireEvent.focus(notes[1] as Element)
-    fireEvent.click(svg, { clientY: stepY(staffStep(67)) })
+    tap(svg, stepY(staffStep(67)))
     expect(onChange).toHaveBeenLastCalledWith([64, 67])
-    fireEvent.click(svg, { clientY: stepY(staffStep(84)) })
+    tap(svg, stepY(staffStep(84)))
     expect(onChange).toHaveBeenLastCalledWith([64, 72])
+    expect(onMove).not.toHaveBeenCalled()
+  })
+
+  it('selects and places a note by tapping anywhere in its column', () => {
+    const { notes, svg, tap, onChange } = renderEditable([64, 64])
+    const [column = svg] = svg.querySelectorAll('.staff__hit')
+    expect(column).toHaveAttribute('height', '170')
+    tap(column, stepY(staffStep(67)))
+    expect(notes[0]).toHaveFocus()
+    expect(onChange).toHaveBeenLastCalledWith([67, 64])
+  })
+
+  it('maps vertical swipes to natural steps and horizontal ones to sharp/flat', () => {
+    const { swipe, onMove, onChange } = renderEditable([64])
+    swipe(2, -26)
+    expect(onMove.mock.calls).toEqual([['ArrowUp'], ['ArrowUp']])
+    onMove.mockClear()
+    swipe(0, 13)
+    swipe(30, -5)
+    swipe(-30, 5)
+    expect(onMove.mock.calls).toEqual([['ArrowDown'], ['ArrowRight'], ['ArrowLeft']])
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('treats a small movement as a tap, not a swipe', () => {
+    const { swipe, onMove, onChange } = renderEditable([64])
+    swipe(3, 4)
+    expect(onMove).not.toHaveBeenCalled()
+    expect(onChange).toHaveBeenCalledOnce()
   })
 })
 
