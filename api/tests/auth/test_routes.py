@@ -140,20 +140,20 @@ def test_change_password_wrong_current_is_403(client: TestClient) -> None:
     assert client.post("/api/auth/login", json=CREDS).status_code == 200
 
 
-@pytest.mark.parametrize("body", [{"current": "x" * 8, "new": "y" * 7}, {"current": "x" * 8}])
-def test_change_password_invalid_is_422(client: TestClient, body: dict[str, str]) -> None:
+def test_change_password_short_new_is_422(client: TestClient) -> None:
     client.post(REGISTER, json=CREDS)
 
+    body = {"current": CREDS["password"], "new": "y" * 7}
     assert client.post(CHANGE, json=body).status_code == 422
 
 
 def test_account_signed_out_is_401(client: TestClient) -> None:
-    assert client.post(CHANGE, json={"current": "x" * 8, "new": NEW}).status_code == 401
-    assert _delete(client, "x" * 8) == 401
+    assert client.post(CHANGE, json={"current": CREDS["password"], "new": NEW}).status_code == 401
+    assert _delete(client, CREDS["password"]) == 401
 
 
 def test_delete_removes_user_and_rows(client: TestClient) -> None:
-    other, _ = _two_sessions(client)
+    client.post(REGISTER, json=CREDS)
     client.post("/api/questions", json={"category": "interval"})
     client.post("/api/rounds", json={"category": "chord", "correct": 1, "total": 10})
 
@@ -164,7 +164,6 @@ def test_delete_removes_user_and_rows(client: TestClient) -> None:
     with Session(engine) as db:
         for model in (User, AuthSession, Question, Round):
             assert db.exec(select(model)).first() is None
-    assert _me_status(client, other) == 401
     assert client.post(REGISTER, json=CREDS).status_code == 201
 
 

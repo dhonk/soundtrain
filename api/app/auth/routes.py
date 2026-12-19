@@ -116,9 +116,8 @@ def delete_account(
     body: DeleteAccount, user: CurrentUser, db: DbSession, response: Response
 ) -> None:
     _check_password(user, body.password)
-    uid = user_id(user)
     for model in (AuthSession, Question, Round):
-        db.exec(delete(model).where(col(model.user_id) == uid))
+        db.exec(delete(model).where(col(model.user_id) == user_id(user)))
     db.delete(user)
     db.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="lax")
