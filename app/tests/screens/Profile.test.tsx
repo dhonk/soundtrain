@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { scores } from '@/api/client.ts'
+import { rounds, scores } from '@/api/client.ts'
 import { Profile } from '@/screens/Profile.tsx'
 
-vi.mock('@/api/client.ts', () => ({ scores: vi.fn() }))
+vi.mock('@/api/client.ts', () => ({ scores: vi.fn(), rounds: vi.fn() }))
 
 const mockScores = vi.mocked(scores)
+const mockRounds = vi.mocked(rounds)
 
 const stat = (label: string): string | null =>
   screen.getByText(label, { selector: 'dt' }).nextElementSibling?.textContent ?? null
@@ -13,6 +14,7 @@ const stat = (label: string): string | null =>
 describe('Profile', () => {
   beforeEach(() => {
     mockScores.mockReset().mockResolvedValue([])
+    mockRounds.mockReset().mockResolvedValue([])
   })
 
   it('shows the username', async () => {
@@ -38,6 +40,28 @@ describe('Profile', () => {
     expect(cells('Intervals')).toEqual(['4', '75%', '5'])
     expect(cells('Chords')).toEqual(['6', '33%', '7'])
     expect(cells('Melody')).toEqual(['0', '—', '0'])
+  })
+
+  it('lists recent rounds', async () => {
+    const finished = '2026-12-18T20:15:00Z'
+    mockRounds.mockResolvedValue([
+      { id: 2, category: 'melody', correct: 7, total: 10, finished_at: finished },
+      { id: 1, category: 'chord', correct: 10, total: 10, finished_at: finished },
+    ])
+    render(<Profile username="ada" onBack={vi.fn()} />)
+    const list = await screen.findByRole('list', { name: 'Recent rounds' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(items[0]).toHaveTextContent('Melody')
+    expect(items[0]).toHaveTextContent('7/10')
+    expect(items[0]?.querySelector('time')).toHaveAttribute('datetime', finished)
+    expect(items[1]).toHaveTextContent('Chords')
+    expect(items[1]).toHaveTextContent('10/10')
+  })
+
+  it('shows an empty state without rounds', async () => {
+    render(<Profile username="ada" onBack={vi.fn()} />)
+    expect(await screen.findByText('No rounds yet.')).toBeInTheDocument()
   })
 
   it('shows loading, then hides it', async () => {

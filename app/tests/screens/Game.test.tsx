@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { answer, createQuestion, scores } from '@/api/client.ts'
+import { answer, createQuestion, saveRound, scores } from '@/api/client.ts'
 import type { Question } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { Game } from '@/screens/Game.tsx'
@@ -9,6 +9,7 @@ vi.mock('@/api/client.ts', () => ({
   createQuestion: vi.fn(),
   answer: vi.fn(),
   scores: vi.fn(),
+  saveRound: vi.fn(),
 }))
 vi.mock('@/audio/player.ts', () => ({ play: vi.fn(), playFeedback: vi.fn() }))
 
@@ -20,6 +21,7 @@ const question: Question = {
   choices: ['maj', 'min'],
   answer_length: 1,
 }
+const tenth = { category: 'chord', correct: 9, total: 10 } as const
 const score = { category: 'chord', attempts: 4, correct: 3, streak: 0, best_streak: 2 } as const
 
 describe('Game', () => {
@@ -28,6 +30,9 @@ describe('Game', () => {
     vi.mocked(play).mockReset().mockResolvedValue()
     vi.mocked(playFeedback).mockReset().mockResolvedValue()
     vi.mocked(answer).mockReset()
+    vi.mocked(saveRound)
+      .mockReset()
+      .mockResolvedValue({ id: 1, finished_at: '', ...tenth })
     vi.mocked(scores)
       .mockReset()
       .mockResolvedValue([{ ...score, streak: 5, best_streak: 9 }])
@@ -83,6 +88,34 @@ describe('Game', () => {
     expect(createQuestion).toHaveBeenCalledTimes(11)
     expect(screen.getByText('1/10')).toBeInTheDocument()
     expect(screen.getByText('—')).toBeInTheDocument()
+  })
+
+  it('saves the round once, when the tenth answer arrives', async () => {
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
+    vi.mocked(answer).mockResolvedValueOnce({ correct: false, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    for (let i = 0; i < 9; i++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    }
+    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+    expect(saveRound).not.toHaveBeenCalled()
+    await screen.findByRole('button', { name: 'Next' })
+    expect(saveRound).toHaveBeenCalledExactlyOnceWith(tenth)
+  })
+
+  it('logs a failed round save without blocking play', async () => {
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
+    vi.mocked(saveRound).mockRejectedValue(new Error('boom'))
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render(<Game category="chord" onBack={vi.fn()} />)
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    }
+    expect(await screen.findByText('10/10 correct')).toBeInTheDocument()
+    expect(logged).toHaveBeenCalled()
+    logged.mockRestore()
   })
 
   it('shows no stats when scores fail', async () => {

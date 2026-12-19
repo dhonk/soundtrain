@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { answer, createQuestion, scores } from '@/api/client.ts'
+import { answer, createQuestion, saveRound, scores } from '@/api/client.ts'
 import type { AnswerResult, Category, Question, Score } from '@/api/types.ts'
 import { play, playFeedback } from '@/audio/player.ts'
 import { AnswerInput } from '@/games/AnswerInput.tsx'
@@ -98,7 +98,11 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
       (result) => {
         setState({ status: 'answered', question, result })
         setScore(result.score)
-        setTally((t) => ({ attempts: t.attempts + 1, correct: t.correct + Number(result.correct) }))
+        const t = { attempts: tally.attempts + 1, correct: tally.correct + Number(result.correct) }
+        setTally(t)
+        if (t.attempts === ROUND) {
+          saveRound({ category, correct: t.correct, total: ROUND }).catch(console.error)
+        }
         playFeedback(result.correct).catch(console.error)
       },
       (error: unknown) => {
