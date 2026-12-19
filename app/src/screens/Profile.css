@@ -1,0 +1,47 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.profile__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.profile__header h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.profile__section h3 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-lg);
+}
+
+.profile__totals {
+  margin: 0 0 var(--space-6);
+}
+
+.profile__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.profile__table th,
+.profile__table td {
+  padding: var(--space-2) 0;
+  border-top: var(--border);
+  text-align: right;
+}
+
+.profile__table th:first-child {
+  text-align: left;
+}
+
+.profile__table thead th {
+  border-top: none;
+  color: var(--color-text-muted);
+  font-weight: normal;
+}

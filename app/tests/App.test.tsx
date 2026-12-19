@@ -30,8 +30,17 @@ describe('App', () => {
   it('shows Home and the user when signed in', async () => {
     vi.mocked(me).mockResolvedValue(user)
     render(<App />)
-    expect(await screen.findByText('ada')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'ada' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
+  })
+
+  it('opens Profile from the username and goes back Home', async () => {
+    vi.mocked(me).mockResolvedValue(user)
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'ada' }))
+    expect(await screen.findByRole('heading', { name: 'ada' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('button', { name: 'Play Chords' })).toBeInTheDocument()
   })
 
   it('returns to Auth on sign out', async () => {

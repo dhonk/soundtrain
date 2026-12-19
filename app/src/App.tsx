@@ -4,6 +4,7 @@ import type { Category, User } from '@/api/types.ts'
 import { Auth } from '@/screens/Auth.tsx'
 import { Game } from '@/screens/Game.tsx'
 import { Home } from '@/screens/Home.tsx'
+import { Profile } from '@/screens/Profile.tsx'
 import { Button } from '@/ui/Button.tsx'
 import './App.css'
 
@@ -15,7 +16,7 @@ type Session =
 
 function App() {
   const [session, setSession] = useState<Session>({ status: 'loading' })
-  const [category, setCategory] = useState<Category | null>(null)
+  const [view, setView] = useState<Category | 'profile' | null>(null)
 
   const fail = (error: unknown) => {
     console.error(error)
@@ -36,7 +37,7 @@ function App() {
 
   const signOut = () => {
     logout().then(() => {
-      setCategory(null)
+      setView(null)
       setSession({ status: 'signedOut' })
     }, fail)
   }
@@ -47,7 +48,14 @@ function App() {
         <h1 className="shell__wordmark">soundtrain</h1>
         {session.status === 'signedIn' && (
           <>
-            <span>{session.user.username}</span>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setView('profile')
+              }}
+            >
+              {session.user.username}
+            </Button>
             <Button variant="ghost" onClick={signOut}>
               Sign out
             </Button>
@@ -65,13 +73,20 @@ function App() {
           {session.status === 'loading' && <p role="status">Loading…</p>}
           {session.status === 'error' && <p role="alert">Something went wrong. Reload.</p>}
           {session.status === 'signedIn' &&
-            (category === null ? (
-              <Home onPlay={setCategory} />
+            (view === 'profile' ? (
+              <Profile
+                username={session.user.username}
+                onBack={() => {
+                  setView(null)
+                }}
+              />
+            ) : view === null ? (
+              <Home onPlay={setView} />
             ) : (
               <Game
-                category={category}
+                category={view}
                 onBack={() => {
-                  setCategory(null)
+                  setView(null)
                 }}
               />
             ))}
