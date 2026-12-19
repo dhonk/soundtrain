@@ -24,10 +24,11 @@ def create_question(body: QuestionCreate, user: CurrentUser, db: DbSession) -> Q
     uid = user_id(user)
     level = user_level(db, uid, body.category)
     generated = GENERATORS[body.category](_rng, level)
-    question = Question(user_id=uid, category=body.category, level=level, **asdict(generated))
+    question = Question(user_id=uid, category=body.category, **asdict(generated))
     db.add(question)
     db.commit()
-    return QuestionOut.model_validate(question, from_attributes=True)
+    db.refresh(question)
+    return QuestionOut.model_validate({**question.model_dump(), "level": level})
 
 
 @router.post("/{question_id}/answer")

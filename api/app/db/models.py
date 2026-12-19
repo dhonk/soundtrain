@@ -24,7 +24,6 @@ class Question(SQLModel, table=True):
     answer_length: int
     solution: list[int] | str = Field(sa_column=Column(JSON))
     correct: bool | None = None
-    level: int = 1
 
 
 class Round(SQLModel, table=True):

@@ -6,7 +6,7 @@ from sqlmodel import SQLModel
 
 from app.auth.routes import router as auth_router
 from app.config.settings import Settings, get_settings
-from app.db.engine import make_engine, migrate
+from app.db.engine import make_engine
 from app.questions.routes import router as questions_router
 from app.rounds.routes import router as rounds_router
 from app.scores.leaderboard import router as leaderboard_router
@@ -19,7 +19,6 @@ def create_app(settings: Settings) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
         SQLModel.metadata.create_all(engine)
-        migrate(engine)
         yield
 
     app = FastAPI(title="soundtrain-api", lifespan=lifespan)

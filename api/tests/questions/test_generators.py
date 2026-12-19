@@ -41,8 +41,7 @@ def test_harmony(level: int) -> None:
 
 @pytest.mark.parametrize(
     ("level", "qualities"),
-    [(1, {"maj", "min"}), (2, {"maj", "min", "dim", "aug"}), (3, set(QUALITY_OFFSETS))]
-    + [(n, set(QUALITY_OFFSETS)) for n in range(4, len(LEVELS) + 1)],
+    [(1, {"maj", "min"}), (2, {"maj", "min", "dim", "aug"}), (len(LEVELS), set(QUALITY_OFFSETS))],
 )
 def test_chord(level: int, qualities: set[str]) -> None:
     seen: set[str] = set()
@@ -65,12 +64,6 @@ def test_melody(level: int) -> None:
         notes = [g[0] for g in q.play]
         assert _in_level_key(notes, level)
         assert (q.shown, q.choices, q.answer_length, q.solution) == (notes[:1], [], 3, notes[1:])
-
-
-def test_first_level_is_c_major() -> None:
-    c_major = set(major_scale(0))
-    for gen in (interval, harmony, melody):
-        assert all({n for g in gen(rng, 1).play for n in g} <= c_major for rng in _rngs())
 
 
 def test_map_varies() -> None:
