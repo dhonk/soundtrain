@@ -29,7 +29,7 @@ function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: 
   const [active, setActive] = useState(0)
   const shift = (to: (m: Midi) => Midi) => {
     const next = (m: Midi) => Math.min(MAX_PITCH, Math.max(MIN_PITCH, to(m)))
-    setGuess(guess.map((m, i) => (i === active ? next(m) : m)))
+    setGuess((g) => g.map((m, i) => (i === active ? next(m) : m)))
   }
   useEffect(() => {
     if (disabled) return
@@ -54,6 +54,9 @@ function StaffAnswer({ question, disabled, onSubmit, solution = [], feedback }: 
           if (!disabled) setGuess(next)
         }}
         onActive={setActive}
+        onMove={(move) => {
+          if (!disabled) shift(MOVES[move])
+        }}
       />
       {feedback ?? (
         <>

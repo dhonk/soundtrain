@@ -186,9 +186,16 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
         </Card>
       )}
       <p className="game__help">
-        {category === 'chord'
-          ? 'Pick the chord · Enter next'
-          : '↑↓ move note · ←→ flat/sharp · Tab next note · Enter submit / next'}
+        {category === 'chord' ? (
+          'Pick the chord · Enter next'
+        ) : (
+          <>
+            <span className="game__keys">
+              ↑↓ move note · ←→ flat/sharp · Tab next note · Enter submit / next
+            </span>
+            <span className="game__swipe">Tap or swipe ↑↓ move note · swipe ←→ flat/sharp</span>
+          </>
+        )}
       </p>
     </section>
   )

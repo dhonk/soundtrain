@@ -7,6 +7,7 @@
   border-radius: 0;
   font-size: var(--font-size-md);
   font-weight: 600;
+  white-space: nowrap;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition:
