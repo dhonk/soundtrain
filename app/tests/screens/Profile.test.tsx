@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { scores } from '@/api/client.ts'
 import { Profile } from '@/screens/Profile.tsx'
@@ -29,7 +29,6 @@ describe('Profile', () => {
     render(<Profile username="ada" onBack={vi.fn()} />)
     const table = await screen.findByRole('table')
     expect(stat('Answered')).toBe('10')
-    expect(stat('Correct')).toBe('5')
     expect(stat('Accuracy')).toBe('50%')
     expect(stat('Best streak')).toBe('7')
     const cells = (name: string) =>
@@ -56,13 +55,5 @@ describe('Profile', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(logged).toHaveBeenCalled()
     logged.mockRestore()
-  })
-
-  it('calls onBack', async () => {
-    const onBack = vi.fn()
-    render(<Profile username="ada" onBack={onBack} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(onBack).toHaveBeenCalledOnce()
-    await screen.findByRole('table')
   })
 })

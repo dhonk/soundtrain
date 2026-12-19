@@ -16,8 +16,7 @@ type Session =
 
 function App() {
   const [session, setSession] = useState<Session>({ status: 'loading' })
-  const [category, setCategory] = useState<Category | null>(null)
-  const [profile, setProfile] = useState(false)
+  const [view, setView] = useState<Category | 'profile' | null>(null)
 
   const fail = (error: unknown) => {
     console.error(error)
@@ -38,8 +37,7 @@ function App() {
 
   const signOut = () => {
     logout().then(() => {
-      setCategory(null)
-      setProfile(false)
+      setView(null)
       setSession({ status: 'signedOut' })
     }, fail)
   }
@@ -53,8 +51,7 @@ function App() {
             <Button
               variant="ghost"
               onClick={() => {
-                setCategory(null)
-                setProfile(true)
+                setView('profile')
               }}
             >
               {session.user.username}
@@ -76,20 +73,20 @@ function App() {
           {session.status === 'loading' && <p role="status">Loading…</p>}
           {session.status === 'error' && <p role="alert">Something went wrong. Reload.</p>}
           {session.status === 'signedIn' &&
-            (profile ? (
+            (view === 'profile' ? (
               <Profile
                 username={session.user.username}
                 onBack={() => {
-                  setProfile(false)
+                  setView(null)
                 }}
               />
-            ) : category === null ? (
-              <Home onPlay={setCategory} />
+            ) : view === null ? (
+              <Home onPlay={setView} />
             ) : (
               <Game
-                category={category}
+                category={view}
                 onBack={() => {
-                  setCategory(null)
+                  setView(null)
                 }}
               />
             ))}
