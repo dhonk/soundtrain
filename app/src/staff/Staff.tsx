@@ -17,7 +17,7 @@ const HEIGHT = 170
 const MARGIN = 8
 const LINE_STEPS = [0, 2, 4, 6, TOP_LINE]
 const HEAD_RX = STEP_PX * 1.3
-const SWIPE = STEP_PX * 2 // viewBox distance per swipe step
+const SWIPE_PX = STEP_PX * 2
 const CLEF_PATH =
   'M19 132 C19 142 33 142 32 130 L26 46 C26 36 38 38 36 50 C34 62 12 72 12 92 ' +
   'C12 108 26 112 34 108 C44 102 42 88 32 86 C22 84 18 94 24 100'
@@ -89,14 +89,14 @@ export function Staff(props: StaffProps) {
     if (!d) return
     const p = toView(e)
     if (!d.axis) {
-      if (Math.hypot(p.x - d.x, p.y - d.y) < SWIPE) return
+      if (Math.hypot(p.x - d.x, p.y - d.y) < SWIPE_PX) return
       d.axis = Math.abs(p.x - d.x) > Math.abs(p.y - d.y) ? 'x' : 'y'
       if (d.axis === 'x') onMove?.(p.x > d.x ? 'ArrowRight' : 'ArrowLeft')
     }
-    while (d.axis === 'y' && Math.abs(p.y - d.y) >= SWIPE) {
+    while (d.axis === 'y' && Math.abs(p.y - d.y) >= SWIPE_PX) {
       const up = p.y < d.y
       onMove?.(up ? 'ArrowUp' : 'ArrowDown')
-      d.y += up ? -SWIPE : SWIPE
+      d.y += up ? -SWIPE_PX : SWIPE_PX
     }
   }
   const handleUp = (e: PointerEvent<SVGSVGElement>) => {
@@ -156,7 +156,7 @@ export function Staff(props: StaffProps) {
           }}
         >
           <rect
-            className="staff__hit"
+            fill="transparent"
             x={noteX(notes.length + i) - NOTE_GAP / 2}
             width={NOTE_GAP}
             height={HEIGHT}

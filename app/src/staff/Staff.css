@@ -9,10 +9,6 @@
   user-select: none;
 }
 
-.staff__hit {
-  fill: transparent;
-}
-
 .staff__line,
 .staff__ledger {
   stroke: var(--color-text-muted);

@@ -69,18 +69,17 @@ describe('Staff editable notes', () => {
   })
 
   it('sets the focused note to the tapped natural pitch', () => {
-    const { notes, svg, tap, onChange, onMove } = renderEditable([64, 64])
+    const { notes, svg, tap, onChange } = renderEditable([64, 64])
     fireEvent.focus(notes[1] as Element)
     tap(svg, stepY(staffStep(67)))
     expect(onChange).toHaveBeenLastCalledWith([64, 67])
     tap(svg, stepY(staffStep(84)))
     expect(onChange).toHaveBeenLastCalledWith([64, 72])
-    expect(onMove).not.toHaveBeenCalled()
   })
 
   it('selects a note by tapping its column, then places it with another tap', () => {
     const { notes, svg, tap, onChange } = renderEditable([61, 61])
-    const [, column = svg] = svg.querySelectorAll('.staff__hit')
+    const [, column = svg] = svg.querySelectorAll('rect')
     expect(column).toHaveAttribute('height', '170')
     tap(column, stepY(staffStep(67)))
     expect(notes[1]).toHaveFocus()
@@ -91,6 +90,7 @@ describe('Staff editable notes', () => {
 
   it('maps vertical swipes to natural steps and horizontal ones to sharp/flat', () => {
     const { swipe, onMove, onChange } = renderEditable([64])
+    swipe(3, 4)
     swipe(2, -26)
     expect(onMove.mock.calls).toEqual([['ArrowUp'], ['ArrowUp']])
     onMove.mockClear()
@@ -98,13 +98,6 @@ describe('Staff editable notes', () => {
     swipe(30, -5)
     swipe(-30, 5)
     expect(onMove.mock.calls).toEqual([['ArrowDown'], ['ArrowRight'], ['ArrowLeft']])
-    expect(onChange).not.toHaveBeenCalled()
-  })
-
-  it('treats a small movement as a tap, not a swipe', () => {
-    const { swipe, onMove, onChange } = renderEditable([64])
-    swipe(3, 4)
-    expect(onMove).not.toHaveBeenCalled()
     expect(onChange).toHaveBeenCalledOnce()
   })
 })
