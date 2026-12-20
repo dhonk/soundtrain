@@ -1,4 +1,5 @@
-.profile {
+.profile,
+.profile__panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -46,7 +47,8 @@
   font-weight: normal;
 }
 
-.profile__rounds {
+.profile__rounds,
+.friends__list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -59,10 +61,19 @@
   padding: var(--space-2) 0;
 }
 
-.profile__rounds li + li {
+.profile__rounds li + li,
+.friends__list li + li {
   border-top: var(--border);
 }
 
 .profile__rounds time {
   color: var(--color-text-muted);
+}
+
+.profile__tabs {
+  display: flex;
+}
+
+.profile__tabs .button {
+  flex: 1;
 }

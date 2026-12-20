@@ -44,3 +44,9 @@ export interface Round extends RoundInput {
   id: number
   finished_at: string
 }
+
+export interface Friends {
+  friends: User[]
+  incoming: User[]
+  outgoing: User[]
+}
