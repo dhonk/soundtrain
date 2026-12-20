@@ -28,9 +28,14 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
   username 3–32 chars `[a-z0-9_]`, password ≥ 8 chars, else 422.
 - `POST /auth/login` → 200 `User`, sets cookie; 401 on bad credentials.
 - `POST /auth/logout` → 204, clears cookie. `GET /auth/me` → 200 `User` or 401.
-- `POST /auth/password` `{current, new}` → 204, ends other sessions. 403 wrong password; 422.
-- `DELETE /auth/me` `{password}` → 204, deletes the user and their data, clears cookie. 403.
-- `User`: `{id, username}`.
+- `POST /auth/password` `{current?, new}` → 204, ends other sessions. 403 wrong password; 422.
+  `current` is ignored for users without a password.
+- `DELETE /auth/me` `{password?, username?}` → 204, deletes the user and their data, clears cookie.
+  Users without a password confirm with `username`. 403 on mismatch.
+- `User`: `{id, username}`. `Me` (register, login, me): `User` + `has_password`.
+- `GET /auth/google` → 302 to Google (404 if unconfigured). `GET /auth/google/callback` → signs in
+  by Google `sub` (no email linking), 302 to `/`. `GET /auth/google/enabled` → `{enabled}`.
+  Env: `SOUNDTRAIN_GOOGLE_CLIENT_ID`, `SOUNDTRAIN_GOOGLE_CLIENT_SECRET`, `SOUNDTRAIN_PUBLIC_URL`.
 - `POST /questions` `{category}` → 201 `Question`. 401 if signed out.
 - `Question`: `{id, category, play: int[][], shown: int[], choices: str[], answer_length: int}`.
   `play` is a sequence of note groups (a group sounds together). `choices` is empty except for chord.
@@ -43,6 +48,10 @@ Four categories. Pitches are MIDI ints; the range is C4–C5 (60–72) unless no
   `Score`: `{category, attempts, correct, streak, best_streak}`.
 - `POST /rounds` `{category, correct, total}` → 201 `Round`. `GET /rounds` → 200 last 20, newest first.
   `Round`: `{id, category, correct, total, finished_at}` (UTC).
+- `GET /friends` → 200 `{friends, incoming, outgoing}`, each `User[]`.
+- `POST /friends` `{username}` → 201 `User`; accepts a pending reverse request.
+  404 unknown, 400 self, 409 already friends or requested.
+- `POST /friends/{id}/accept` → 204. `DELETE /friends/{id}` → 204 (remove, decline or cancel). 404.
 
 ## Layout
 
