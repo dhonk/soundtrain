@@ -119,28 +119,21 @@ export function Profile({ username, onBack, onDeleted }: Props) {
       </header>
       <div role="tablist" className="profile__tabs">
         {TABS.map((name) => (
-          <button
+          <Button
             key={name}
-            type="button"
             role="tab"
             id={`profile-tab-${name}`}
-            className="profile__tab"
+            variant={name === tab ? 'primary' : 'ghost'}
             aria-selected={name === tab}
-            aria-controls="profile-panel"
             onClick={() => {
               setTab(name)
             }}
           >
             {name}
-          </button>
+          </Button>
         ))}
       </div>
-      <div
-        role="tabpanel"
-        id="profile-panel"
-        className="profile__panel"
-        aria-labelledby={`profile-tab-${tab}`}
-      >
+      <div role="tabpanel" className="profile__panel" aria-labelledby={`profile-tab-${tab}`}>
         {tab === 'Stats' && stats}
         {tab === 'Friends' && <FriendsSection />}
         {tab === 'Account' && <AccountSection onDeleted={onDeleted} />}

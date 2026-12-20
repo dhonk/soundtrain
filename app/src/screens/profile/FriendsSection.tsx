@@ -18,7 +18,6 @@ export function FriendsSection() {
   const [error, setError] = useState<string | null>(null)
 
   const fail = (err: unknown) => {
-    console.error(err)
     const known = err instanceof ApiError ? ERRORS[err.status] : undefined
     setError(known ?? 'Something went wrong. Try again.')
   }
@@ -45,12 +44,10 @@ export function FriendsSection() {
     })
   }
 
-  const group = (title: string, users: User[], actions: (user: User) => ReactNode) => (
-    <>
-      <h3>{title}</h3>
-      {users.length === 0 ? (
-        <p>No {title.toLowerCase()} yet.</p>
-      ) : (
+  const group = (title: string, users: User[], actions: (user: User) => ReactNode) =>
+    users.length > 0 && (
+      <>
+        <h3>{title}</h3>
         <ul className="friends__list" aria-label={title}>
           {users.map((user) => (
             <li key={user.id}>
@@ -59,16 +56,11 @@ export function FriendsSection() {
             </li>
           ))}
         </ul>
-      )}
-    </>
-  )
+      </>
+    )
 
-  const button = (
-    label: string,
-    action: () => Promise<void>,
-    variant: 'primary' | 'ghost' = 'ghost',
-  ) => (
-    <Button variant={variant} onClick={() => void run(action)}>
+  const button = (label: string, action: () => Promise<void>) => (
+    <Button variant="ghost" onClick={() => void run(action)}>
       {label}
     </Button>
   )
@@ -89,7 +81,7 @@ export function FriendsSection() {
       {error && <p role="alert">{error}</p>}
       {group('Incoming requests', lists.incoming, (user) => (
         <>
-          {button('Accept', () => acceptFriend(user.id), 'primary')}
+          <Button onClick={() => void run(() => acceptFriend(user.id))}>Accept</Button>
           {button('Decline', () => removeFriend(user.id))}
         </>
       ))}
@@ -97,6 +89,7 @@ export function FriendsSection() {
         button('Cancel', () => removeFriend(user.id)),
       )}
       {group('Friends', lists.friends, (user) => button('Remove', () => removeFriend(user.id)))}
+      {lists.friends.length === 0 && <p>No friends yet.</p>}
     </Card>
   )
 }

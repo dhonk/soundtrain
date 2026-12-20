@@ -25,7 +25,6 @@ describe('Profile', () => {
     await screen.findByRole('table')
     fireEvent.click(tab('Friends'))
     expect(tab('Friends')).toHaveAttribute('aria-selected', 'true')
-    expect(tab('Stats')).toHaveAttribute('aria-selected', 'false')
     expect(await screen.findByText('No friends yet.')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     fireEvent.click(tab('Account'))

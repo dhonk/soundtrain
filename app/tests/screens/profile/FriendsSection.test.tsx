@@ -32,12 +32,6 @@ describe('FriendsSection', () => {
     expect(screen.getByRole('list', { name: 'Outgoing requests' })).toHaveTextContent('cy')
   })
 
-  it('shows an empty state', async () => {
-    mockFriends.mockResolvedValue({ friends: [], incoming: [], outgoing: [] })
-    render(<FriendsSection />)
-    expect(await screen.findByText('No friends yet.')).toBeInTheDocument()
-  })
-
   const add = (username: string) => {
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: username } })
     fireEvent.click(screen.getByRole('button', { name: 'Add friend' }))
@@ -61,19 +55,13 @@ describe('FriendsSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No such user')
   })
 
-  it('accepts an incoming request', async () => {
+  it.each([
+    ['Incoming requests', 'Accept', acceptFriend, 2],
+    ['Friends', 'Remove', removeFriend, 1],
+  ] as const)('%s: %s', async (list, name, action, id) => {
     render(<FriendsSection />)
-    fireEvent.click(await button('Incoming requests', 'Accept'))
-    expect(acceptFriend).toHaveBeenCalledWith(2)
-    await vi.waitFor(() => {
-      expect(mockFriends).toHaveBeenCalledTimes(2)
-    })
-  })
-
-  it('removes a friend', async () => {
-    render(<FriendsSection />)
-    fireEvent.click(await button('Friends', 'Remove'))
-    expect(removeFriend).toHaveBeenCalledWith(1)
+    fireEvent.click(await button(list, name))
+    expect(action).toHaveBeenCalledWith(id)
     await vi.waitFor(() => {
       expect(mockFriends).toHaveBeenCalledTimes(2)
     })
