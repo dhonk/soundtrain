@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError, logout, me } from '@/api/client.ts'
-import type { Category, User } from '@/api/types.ts'
+import type { Category, Me } from '@/api/types.ts'
 import { Auth } from '@/screens/Auth.tsx'
 import { Game } from '@/screens/Game.tsx'
 import { Home } from '@/screens/Home.tsx'
@@ -12,7 +12,7 @@ type Session =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'signedOut' }
-  | { status: 'signedIn'; user: User }
+  | { status: 'signedIn'; user: Me }
 
 function App() {
   const [session, setSession] = useState<Session>({ status: 'loading' })
@@ -81,6 +81,10 @@ function App() {
             (view === 'profile' ? (
               <Profile
                 username={session.user.username}
+                hasPassword={session.user.has_password}
+                onPasswordSet={() => {
+                  setSession({ status: 'signedIn', user: { ...session.user, has_password: true } })
+                }}
                 onBack={() => {
                   setView(null)
                 }}

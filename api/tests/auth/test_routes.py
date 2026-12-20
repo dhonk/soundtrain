@@ -25,7 +25,8 @@ def test_register_returns_user_and_sets_cookie(client: TestClient) -> None:
 
     assert response.status_code == 201
     body = response.json()
-    assert set(body) == {"id", "username"}
+    assert set(body) == {"id", "username", "has_password"}
+    assert body["has_password"] is True
     assert isinstance(body["id"], int)
     assert body["username"] == "ann_1"
     cookie = response.headers["set-cookie"].lower()
@@ -132,6 +133,16 @@ def _delete(client: TestClient, password: str) -> int:
     return client.request("DELETE", "/api/auth/me", json={"password": password}).status_code
 
 
+def _sign_in_passwordless(client: TestClient) -> None:
+    with Session(_engine(client)) as db:
+        user = User(username=CREDS["username"], password_hash=None)
+        db.add(user)
+        db.commit()
+        db.add(AuthSession(token="t", user_id=cast(int, user.id)))
+        db.commit()
+    client.cookies.set("session", "t")
+
+
 def test_change_password_switches_login_and_keeps_only_current_session(
     client: TestClient,
 ) -> None:
@@ -198,4 +209,30 @@ def test_delete_wrong_password_is_403(client: TestClient) -> None:
     client.post(REGISTER, json=CREDS)
 
     assert _delete(client, "z" * 8) == 403
+    assert client.get("/api/auth/me").status_code == 200
+
+
+def test_passwordless_user_sets_password_without_current(client: TestClient) -> None:
+    _sign_in_passwordless(client)
+    assert client.get("/api/auth/me").json()["has_password"] is False
+
+    assert client.post(CHANGE, json={"new": NEW}).status_code == 204
+    assert client.get("/api/auth/me").json()["has_password"] is True
+    assert client.post("/api/auth/login", json={**CREDS, "password": NEW}).status_code == 200
+
+
+def test_passwordless_user_deletes_by_username(client: TestClient) -> None:
+    _sign_in_passwordless(client)
+
+    response = client.request("DELETE", "/api/auth/me", json={"username": CREDS["username"]})
+
+    assert response.status_code == 204
+    with Session(_engine(client)) as db:
+        assert db.exec(select(User)).first() is None
+
+
+def test_passwordless_user_delete_wrong_username_is_403(client: TestClient) -> None:
+    _sign_in_passwordless(client)
+
+    assert client.request("DELETE", "/api/auth/me", json={"username": "bob"}).status_code == 403
     assert client.get("/api/auth/me").status_code == 200

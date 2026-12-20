@@ -37,17 +37,22 @@ class Login(BaseModel):
 
 
 class PasswordChange(BaseModel):
-    current: str
+    current: str | None = None
     new: Password
 
 
 class DeleteAccount(BaseModel):
-    password: str
+    password: str | None = None
+    username: str | None = None
 
 
 class UserOut(BaseModel):
     id: int
     username: str
+
+
+class Me(UserOut):
+    has_password: bool
 
 
 def current_user(db: DbSession, token: Token = None) -> User:
@@ -67,13 +72,19 @@ def user_id(user: User) -> int:
     return user.id
 
 
-def _check_password(user: User, password: str) -> None:
-    if not verify_password(password, user.password_hash):
+def _check_password(user: User, password: str | None) -> None:
+    """Passwordless users skip the check; everyone else must send the right password."""
+    if user.password_hash is not None and not verify_password(password or "", user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
-def sign_in(db: Session, user: User, response: Response) -> UserOut:
-    user_out = UserOut.model_validate(user, from_attributes=True)
+def _me(user: User) -> Me:
+    has_password = user.password_hash is not None
+    return Me(id=user_id(user), username=user.username, has_password=has_password)
+
+
+def sign_in(db: Session, user: User, response: Response) -> Me:
+    user_out = _me(user)
     token = secrets.token_urlsafe(32)
     db.add(AuthSession(token=token, user_id=user_out.id))
     db.commit()
@@ -82,7 +93,7 @@ def sign_in(db: Session, user: User, response: Response) -> UserOut:
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register(body: Register, db: DbSession, response: Response) -> UserOut:
+def register(body: Register, db: DbSession, response: Response) -> Me:
     user = User(username=body.username, password_hash=hash_password(body.password))
     db.add(user)
     try:
@@ -93,7 +104,7 @@ def register(body: Register, db: DbSession, response: Response) -> UserOut:
 
 
 @router.post("/login")
-def login(body: Login, db: DbSession, response: Response) -> UserOut:
+def login(body: Login, db: DbSession, response: Response) -> Me:
     user = db.exec(select(User).where(User.username == body.username)).first()
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
@@ -123,6 +134,8 @@ def change_password(body: PasswordChange, user: CurrentUser, db: DbSession, toke
 def delete_account(
     body: DeleteAccount, user: CurrentUser, db: DbSession, response: Response
 ) -> None:
+    if user.password_hash is None and body.username != user.username:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong username")
     _check_password(user, body.password)
     for model in (AuthSession, OAuthAccount, Question, Round):
         db.exec(delete(model).where(col(model.user_id) == user_id(user)))
@@ -133,5 +146,5 @@ def delete_account(
 
 
 @router.get("/me")
-def me(user: CurrentUser) -> UserOut:
-    return UserOut.model_validate(user, from_attributes=True)
+def me(user: CurrentUser) -> Me:
+    return _me(user)

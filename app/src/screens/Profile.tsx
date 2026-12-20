@@ -20,11 +20,13 @@ const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle:
 
 interface Props {
   username: string
+  hasPassword: boolean
+  onPasswordSet: () => void
   onBack: () => void
   onDeleted: () => void
 }
 
-export function Profile({ username, onBack, onDeleted }: Props) {
+export function Profile({ username, hasPassword, onPasswordSet, onBack, onDeleted }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [tab, setTab] = useState<(typeof TABS)[number]>('Stats')
 
@@ -136,7 +138,13 @@ export function Profile({ username, onBack, onDeleted }: Props) {
       <div role="tabpanel" className="profile__panel" aria-labelledby={`profile-tab-${tab}`}>
         {tab === 'Stats' && stats}
         {tab === 'Friends' && <FriendsSection />}
-        {tab === 'Account' && <AccountSection onDeleted={onDeleted} />}
+        {tab === 'Account' && (
+          <AccountSection
+            hasPassword={hasPassword}
+            onPasswordSet={onPasswordSet}
+            onDeleted={onDeleted}
+          />
+        )}
       </div>
     </section>
   )

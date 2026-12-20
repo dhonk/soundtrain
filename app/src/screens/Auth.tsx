@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { ApiError, googleEnabled, login, register } from '@/api/client.ts'
-import type { User } from '@/api/types.ts'
+import type { Me } from '@/api/types.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Field } from '@/ui/Field.tsx'
@@ -12,7 +12,7 @@ const ERRORS: Partial<Record<number, string>> = {
   422: 'Invalid username or password.',
 }
 
-export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
+export function Auth({ onSignedIn }: { onSignedIn: (user: Me) => void }) {
   const [isLogin, setIsLogin] = useState(true)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
