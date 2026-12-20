@@ -7,6 +7,7 @@ from app.auth.routes import router as auth_router
 from app.config.settings import Settings, get_settings
 from app.db.engine import make_engine
 from app.db.migrate import migrate
+from app.friends.routes import router as friends_router
 from app.questions.routes import router as questions_router
 from app.rounds.routes import router as rounds_router
 from app.scores.leaderboard import router as leaderboard_router
@@ -28,6 +29,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(scores_router, prefix="/api")
     app.include_router(leaderboard_router, prefix="/api")
     app.include_router(rounds_router, prefix="/api")
+    app.include_router(friends_router, prefix="/api")
     return app
 
 

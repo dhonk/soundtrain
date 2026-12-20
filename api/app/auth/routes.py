@@ -8,7 +8,15 @@ from sqlmodel import Session, col, delete, select
 
 from app.auth.passwords import hash_password, verify_password
 from app.db.engine import get_session
-from app.db.models import AuthSession, OAuthAccount, Question, Round, User
+from app.db.models import (
+    AuthSession,
+    Friendship,
+    OAuthAccount,
+    Question,
+    Round,
+    User,
+    involves,
+)
 
 COOKIE = "session"
 
@@ -118,6 +126,7 @@ def delete_account(
     _check_password(user, body.password)
     for model in (AuthSession, OAuthAccount, Question, Round):
         db.exec(delete(model).where(col(model.user_id) == user_id(user)))
+    db.exec(delete(Friendship).where(involves(user_id(user))))
     db.delete(user)
     db.commit()
     response.delete_cookie(COOKIE, httponly=True, samesite="lax")
