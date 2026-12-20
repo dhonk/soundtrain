@@ -23,6 +23,7 @@ const question = {
   shown: [60],
   choices: [],
   answer_length: 1,
+  level: 1,
 }
 const result = { correct: true, solution: 'maj', score }
 const entry = { username: 'ann', correct: 3 }

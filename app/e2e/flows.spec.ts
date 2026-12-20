@@ -10,6 +10,7 @@ const question = (category: Category): Question => ({
   shown: category === 'interval' ? [60] : [],
   choices: category === 'chord' ? ['maj', 'min'] : [],
   answer_length: category === 'chord' ? 0 : 2,
+  level: 1,
 })
 
 /** Fake API: signed out until login; every answer is correct. */

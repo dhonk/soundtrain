@@ -20,6 +20,7 @@ const question: Question = {
   shown: [],
   choices: ['maj', 'min'],
   answer_length: 1,
+  level: 1,
 }
 const tenth = { category: 'chord', correct: 9, total: 10 } as const
 const score = { category: 'chord', attempts: 4, correct: 3, streak: 0, best_streak: 2 } as const

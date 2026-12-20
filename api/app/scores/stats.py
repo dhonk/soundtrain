@@ -4,6 +4,7 @@ from sqlmodel import Session, col, select
 
 from app.db.models import Question
 from app.questions.schemas import Score
+from app.theory.keys import LEVELS
 
 
 def stats(category: str, results: Iterable[bool]) -> Score:
@@ -25,3 +26,8 @@ def user_score(db: Session, user_id: int, category: str) -> Score:
         .order_by(col(Question.id))
     )
     return stats(category, (ok for ok in answered if ok is not None))
+
+
+def user_level(db: Session, user_id: int, category: str) -> int:
+    """Difficulty level: one up per correct answer in the category, capped at the top level."""
+    return min(len(LEVELS), 1 + user_score(db, user_id, category).correct)

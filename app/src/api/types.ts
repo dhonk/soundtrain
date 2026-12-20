@@ -12,6 +12,7 @@ export interface Question {
   shown: number[]
   choices: string[]
   answer_length: number
+  level: number
 }
 
 export interface Score {

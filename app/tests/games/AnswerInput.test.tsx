@@ -10,6 +10,7 @@ const base: Question = {
   shown: [64],
   choices: [],
   answer_length: 2,
+  level: 1,
 }
 
 function renderInput(question: Question, disabled = false) {
