@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, login, register } from '@/api/client.ts'
+import { ApiError, googleEnabled, login, register } from '@/api/client.ts'
 import { Auth } from '@/screens/Auth.tsx'
 
 vi.mock('@/api/client.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/client.ts')>()),
+  googleEnabled: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
 }))
@@ -21,6 +22,26 @@ describe('Auth', () => {
   beforeEach(() => {
     vi.mocked(login).mockReset()
     vi.mocked(register).mockReset()
+    vi.mocked(googleEnabled).mockResolvedValue({ enabled: false })
+  })
+
+  it('shows the Google link when enabled', async () => {
+    vi.mocked(googleEnabled).mockResolvedValue({ enabled: true })
+    render(<Auth onSignedIn={vi.fn()} />)
+    const link = await screen.findByRole('link', { name: 'Continue with Google' })
+    expect(link).toHaveAttribute('href', '/api/auth/google')
+  })
+
+  it.each([
+    ['disabled', () => vi.mocked(googleEnabled).mockResolvedValue({ enabled: false })],
+    ['the fetch fails', () => vi.mocked(googleEnabled).mockRejectedValue(new TypeError('x'))],
+  ])('hides the Google link when %s', async (_, setup) => {
+    setup()
+    render(<Auth onSignedIn={vi.fn()} />)
+    await vi.waitFor(() => {
+      expect(googleEnabled).toHaveBeenCalled()
+    })
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('signs in and calls onSignedIn', async () => {

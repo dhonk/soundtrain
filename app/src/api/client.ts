@@ -46,6 +46,9 @@ export const logout = (): Promise<void> => request('POST', '/auth/logout')
 
 export const me = (): Promise<User> => request('GET', '/auth/me')
 
+export const googleEnabled = (): Promise<{ enabled: boolean }> =>
+  request('GET', '/auth/google/enabled')
+
 export const changePassword = (current: string, next: string): Promise<void> =>
   request('POST', '/auth/password', { current, new: next })
 

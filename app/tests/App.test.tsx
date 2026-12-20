@@ -6,6 +6,7 @@ import App from '@/App.tsx'
 vi.mock('@/api/client.ts', async (importOriginal) => ({
   ApiError: (await importOriginal<typeof import('@/api/client.ts')>()).ApiError,
   me: vi.fn(),
+  googleEnabled: vi.fn().mockResolvedValue({ enabled: false }),
   logout: vi.fn().mockResolvedValue(undefined),
   scores: vi.fn().mockResolvedValue([]),
   rounds: vi.fn().mockResolvedValue([]),
