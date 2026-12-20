@@ -39,9 +39,8 @@
   outline: none;
 }
 
-.staff__note--active .staff__head {
-  stroke: var(--color-text);
-  stroke-width: 3;
+.staff__note--active {
+  color: color-mix(in srgb, var(--color-highlight) 50%, white);
 }
 
 .staff__note--solution {
