@@ -10,7 +10,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session, select
 
-from app.auth.routes import DbSession, sign_in
+from app.auth.routes import DbSession, sign_in, user_id
 from app.config.settings import Settings, get_settings
 from app.db.models import OAuthAccount, User
 
@@ -42,8 +42,6 @@ def fetch_claims(code: str, settings: Settings) -> dict[str, Any]:
             "grant_type": "authorization_code",
         },
     )
-    if reply.status_code != status.HTTP_200_OK:
-        raise _bad_request()
     try:
         payload = reply.json()["id_token"].split(".")[1]
         claims: dict[str, Any] = json.loads(base64.urlsafe_b64decode(payload + "=" * 4))
@@ -66,16 +64,11 @@ def _free_username(db: Session, email: str) -> str:
 def _user_for(db: Session, claims: dict[str, Any]) -> User:
     account = db.get(OAuthAccount, ("google", claims["sub"]))
     if account:
-        user = db.get(User, account.user_id)
-        if user is None:
-            raise RuntimeError("OAuth account has no user")
-        return user
-    user = User(username=_free_username(db, claims.get("email", "")))
+        return db.get_one(User, account.user_id)
+    user = User(username=_free_username(db, claims["email"]))
     db.add(user)
     db.flush()
-    if user.id is None:
-        raise RuntimeError("User has no id")
-    db.add(OAuthAccount(provider="google", subject=claims["sub"], user_id=user.id))
+    db.add(OAuthAccount(provider="google", subject=claims["sub"], user_id=user_id(user)))
     return user
 
 

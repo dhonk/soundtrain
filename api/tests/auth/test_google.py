@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 
 from app.auth import google
 from app.config.settings import Settings, get_settings
-from tests.conftest import sign_in
 
 SETTINGS = Settings(google_client_id="cid", google_client_secret="secret")
 
@@ -75,8 +74,7 @@ def test_callback_creates_user_then_reuses_it(
 def test_taken_username_gets_suffix(
     configured: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sign_in(configured, "ann")
-    configured.post("/api/auth/logout")
+    _login(configured, monkeypatch, "s1", "ann@x.com")
     _login(configured, monkeypatch, "s2", "ann@x.com")
 
     username = configured.get("/api/auth/me").json()["username"]
