@@ -1,6 +1,7 @@
 import type {
   AnswerResult,
   Category,
+  Friends,
   LeaderboardEntry,
   Question,
   Round,
@@ -64,3 +65,14 @@ export const leaderboard = (): Promise<LeaderboardEntry[]> => request('GET', '/l
 export const saveRound = (round: RoundInput): Promise<Round> => request('POST', '/rounds', round)
 
 export const rounds = (): Promise<Round[]> => request('GET', '/rounds')
+
+export const friends = (): Promise<Friends> => request('GET', '/friends')
+
+export const addFriend = (username: string): Promise<User> =>
+  request('POST', '/friends', { username })
+
+export const acceptFriend = (id: number): Promise<void> =>
+  request('POST', `/friends/${String(id)}/accept`)
+
+export const removeFriend = (id: number): Promise<void> =>
+  request('DELETE', `/friends/${String(id)}`)

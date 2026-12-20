@@ -3,6 +3,7 @@ import { rounds, scores } from '@/api/client.ts'
 import type { Category, Round, Score } from '@/api/types.ts'
 import { accuracy, TITLES } from '@/games/labels.ts'
 import { AccountSection } from '@/screens/profile/AccountSection.tsx'
+import { FriendsSection } from '@/screens/profile/FriendsSection.tsx'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
 import { Stats } from '@/ui/Stats.tsx'
@@ -12,6 +13,8 @@ type State =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'ready'; scores: Score[]; rounds: Round[] }
+
+const TABS = ['Stats', 'Friends', 'Account'] as const
 
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' })
 
@@ -23,6 +26,7 @@ interface Props {
 
 export function Profile({ username, onBack, onDeleted }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Stats')
 
   useEffect(() => {
     Promise.all([scores(), rounds()]).then(
@@ -41,14 +45,8 @@ export function Profile({ username, onBack, onDeleted }: Props) {
     attempts: all.reduce((n, s) => n + s.attempts, 0),
     correct: all.reduce((n, s) => n + s.correct, 0),
   }
-  return (
-    <section className="profile">
-      <header className="profile__header">
-        <Button variant="ghost" onClick={onBack}>
-          Back
-        </Button>
-        <h2>{username}</h2>
-      </header>
+  const stats = (
+    <>
       {state.status === 'loading' && <p role="status">Loading scores…</p>}
       {state.status === 'error' && <p role="alert">Couldn't load scores.</p>}
       {state.status === 'ready' && (
@@ -109,7 +107,44 @@ export function Profile({ username, onBack, onDeleted }: Props) {
           )}
         </Card>
       )}
-      <AccountSection onDeleted={onDeleted} />
+    </>
+  )
+  return (
+    <section className="profile">
+      <header className="profile__header">
+        <Button variant="ghost" onClick={onBack}>
+          Back
+        </Button>
+        <h2>{username}</h2>
+      </header>
+      <div role="tablist" className="profile__tabs">
+        {TABS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            id={`profile-tab-${name}`}
+            className="profile__tab"
+            aria-selected={name === tab}
+            aria-controls="profile-panel"
+            onClick={() => {
+              setTab(name)
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id="profile-panel"
+        className="profile__panel"
+        aria-labelledby={`profile-tab-${tab}`}
+      >
+        {tab === 'Stats' && stats}
+        {tab === 'Friends' && <FriendsSection />}
+        {tab === 'Account' && <AccountSection onDeleted={onDeleted} />}
+      </div>
     </section>
   )
 }

@@ -66,3 +66,39 @@
 .profile__rounds time {
   color: var(--color-text-muted);
 }
+
+.profile__tabs {
+  display: flex;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile__tab {
+  flex: 1;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile__tab + .profile__tab {
+  border-left: var(--border);
+}
+
+.profile__tab:hover {
+  background: var(--color-surface-raised);
+}
+
+.profile__tab[aria-selected='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.profile__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}

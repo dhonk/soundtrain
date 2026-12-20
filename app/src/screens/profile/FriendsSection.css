@@ -1,0 +1,44 @@
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.friends__add {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.friends__add .field {
+  flex: 1;
+}
+
+.friends p,
+.friends__list {
+  margin: 0;
+}
+
+.friends__list {
+  padding: 0;
+  list-style: none;
+}
+
+.friends__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.friends__list li + li {
+  border-top: var(--border);
+}
+
+.friends__list span {
+  flex: 1;
+}
+
+.friends [role='alert'] {
+  color: var(--color-error);
+}

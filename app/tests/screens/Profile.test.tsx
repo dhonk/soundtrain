@@ -1,9 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { rounds, scores } from '@/api/client.ts'
+import { friends, rounds, scores } from '@/api/client.ts'
 import { Profile } from '@/screens/Profile.tsx'
 
-vi.mock('@/api/client.ts', () => ({ scores: vi.fn(), rounds: vi.fn() }))
+vi.mock('@/api/client.ts', () => ({ scores: vi.fn(), rounds: vi.fn(), friends: vi.fn() }))
 
 const mockScores = vi.mocked(scores)
 const mockRounds = vi.mocked(rounds)
@@ -15,6 +15,21 @@ describe('Profile', () => {
   beforeEach(() => {
     mockScores.mockReset().mockResolvedValue([])
     mockRounds.mockReset().mockResolvedValue([])
+    vi.mocked(friends).mockResolvedValue({ friends: [], incoming: [], outgoing: [] })
+  })
+
+  it('switches tabs', async () => {
+    render(<Profile username="ada" onBack={vi.fn()} onDeleted={vi.fn()} />)
+    const tab = (name: string) => screen.getByRole('tab', { name })
+    expect(tab('Stats')).toHaveAttribute('aria-selected', 'true')
+    await screen.findByRole('table')
+    fireEvent.click(tab('Friends'))
+    expect(tab('Friends')).toHaveAttribute('aria-selected', 'true')
+    expect(tab('Stats')).toHaveAttribute('aria-selected', 'false')
+    expect(await screen.findByText('No friends yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    fireEvent.click(tab('Account'))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Change password')
   })
 
   it('shows the username', async () => {
