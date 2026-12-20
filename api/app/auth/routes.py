@@ -8,7 +8,7 @@ from sqlmodel import Session, col, delete, select
 
 from app.auth.passwords import hash_password, verify_password
 from app.db.engine import get_session
-from app.db.models import AuthSession, Question, Round, User
+from app.db.models import AuthSession, OAuthAccount, Question, Round, User
 
 COOKIE = "session"
 
@@ -60,7 +60,7 @@ def user_id(user: User) -> int:
 
 
 def _check_password(user: User, password: str) -> None:
-    if not verify_password(password, user.password_hash):
+    if user.password_hash is None or not verify_password(password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
@@ -87,7 +87,8 @@ def register(body: Register, db: DbSession, response: Response) -> UserOut:
 @router.post("/login")
 def login(body: Login, db: DbSession, response: Response) -> UserOut:
     user = db.exec(select(User).where(User.username == body.username)).first()
-    if user is None or not verify_password(body.password, user.password_hash):
+    hashed = user.password_hash if user else None
+    if user is None or hashed is None or not verify_password(body.password, hashed):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return _sign_in(db, user, response)
 
@@ -116,7 +117,7 @@ def delete_account(
     body: DeleteAccount, user: CurrentUser, db: DbSession, response: Response
 ) -> None:
     _check_password(user, body.password)
-    for model in (AuthSession, Question, Round):
+    for model in (AuthSession, OAuthAccount, Question, Round):
         db.exec(delete(model).where(col(model.user_id) == user_id(user)))
     db.delete(user)
     db.commit()

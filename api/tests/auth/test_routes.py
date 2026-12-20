@@ -6,13 +6,17 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlmodel import Session, select
 
-from app.db.models import AuthSession, Question, Round, User
+from app.db.models import AuthSession, OAuthAccount, Question, Round, User
 
 CREDS = {"username": "ann_1", "password": "x" * 8}
 
 REGISTER = "/api/auth/register"
 CHANGE = "/api/auth/password"
 NEW = "y" * 8
+
+
+def _engine(client: TestClient) -> Engine:
+    return cast(FastAPI, client.app).state.engine
 
 
 def test_register_returns_user_and_sets_cookie(client: TestClient) -> None:
@@ -86,6 +90,14 @@ def test_login_bad_credentials_is_401(client: TestClient, creds: dict[str, str])
     assert client.post("/api/auth/login", json=creds).status_code == 401
 
 
+def test_login_user_without_password_is_401(client: TestClient) -> None:
+    with Session(_engine(client)) as db:
+        db.add(User(username=CREDS["username"], password_hash=None))
+        db.commit()
+
+    assert client.post("/api/auth/login", json=CREDS).status_code == 401
+
+
 def test_logout_clears_cookie_and_session(client: TestClient) -> None:
     client.post(REGISTER, json=CREDS)
     token = client.cookies["session"]
@@ -153,16 +165,18 @@ def test_account_signed_out_is_401(client: TestClient) -> None:
 
 
 def test_delete_removes_user_and_rows(client: TestClient) -> None:
-    client.post(REGISTER, json=CREDS)
+    user_id = client.post(REGISTER, json=CREDS).json()["id"]
+    with Session(_engine(client)) as db:
+        db.add(OAuthAccount(user_id=user_id, provider="google", subject="s"))
+        db.commit()
     client.post("/api/questions", json={"category": "interval"})
     client.post("/api/rounds", json={"category": "chord", "correct": 1, "total": 10})
 
     assert _delete(client, CREDS["password"]) == 204
 
     assert "session" not in client.cookies
-    engine: Engine = cast(FastAPI, client.app).state.engine
-    with Session(engine) as db:
-        for model in (User, AuthSession, Question, Round):
+    with Session(_engine(client)) as db:
+        for model in (User, AuthSession, OAuthAccount, Question, Round):
             assert db.exec(select(model)).first() is None
     assert client.post(REGISTER, json=CREDS).status_code == 201
 

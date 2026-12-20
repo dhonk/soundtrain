@@ -14,6 +14,8 @@ from app.db.migrate import PYPROJECT, migrate
 from app.db.models import User
 from app.main import create_app
 
+LEGACY_TABLES = ("user", "authsession", "question", "round")
+
 
 def _engine(tmp_path: Path) -> Engine:
     return make_engine(f"sqlite:///{tmp_path / 'test.db'}")
@@ -37,7 +39,8 @@ def test_upgraded_schema_matches_models(tmp_path: Path) -> None:
 
 def test_create_all_db_is_stamped_and_keeps_data(tmp_path: Path) -> None:
     engine = _engine(tmp_path)
-    SQLModel.metadata.create_all(engine)
+    legacy = [SQLModel.metadata.tables[name] for name in LEGACY_TABLES]
+    SQLModel.metadata.create_all(engine, tables=legacy)
     with Session(engine) as session:
         session.add(User(username="ann", password_hash="h"))
         session.commit()
