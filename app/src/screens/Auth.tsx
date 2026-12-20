@@ -25,9 +25,7 @@ export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
       ({ enabled }) => {
         setGoogle(enabled)
       },
-      () => {
-        setGoogle(false)
-      },
+      () => undefined,
     )
   }, [])
 
