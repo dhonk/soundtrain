@@ -46,7 +46,7 @@ export function FriendsSection() {
 
   const group = (title: string, users: User[], actions: (user: User) => ReactNode) =>
     users.length > 0 && (
-      <>
+      <section>
         <h3>{title}</h3>
         <ul className="friends__list" aria-label={title}>
           {users.map((user) => (
@@ -56,7 +56,7 @@ export function FriendsSection() {
             </li>
           ))}
         </ul>
-      </>
+      </section>
     )
 
   const button = (label: string, action: () => Promise<void>) => (
