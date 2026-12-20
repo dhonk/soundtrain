@@ -37,7 +37,8 @@ def test_upgraded_schema_matches_models(tmp_path: Path) -> None:
 
 def test_create_all_db_is_stamped_and_keeps_data(tmp_path: Path) -> None:
     engine = _engine(tmp_path)
-    SQLModel.metadata.create_all(engine)
+    legacy = [SQLModel.metadata.tables[t] for t in ("user", "authsession", "question", "round")]
+    SQLModel.metadata.create_all(engine, tables=legacy)
     with Session(engine) as session:
         session.add(User(username="ann", password_hash="h"))
         session.commit()

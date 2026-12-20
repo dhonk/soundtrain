@@ -6,7 +6,13 @@ from sqlmodel import JSON, Column, Field, SQLModel
 class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     username: str = Field(unique=True)
-    password_hash: str
+    password_hash: str | None = None
+
+
+class OAuthAccount(SQLModel, table=True):
+    provider: str = Field(primary_key=True)
+    subject: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id")
 
 
 class AuthSession(SQLModel, table=True):
