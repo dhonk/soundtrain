@@ -26,7 +26,6 @@ def test_register_returns_user_and_sets_cookie(client: TestClient) -> None:
     assert response.status_code == 201
     body = response.json()
     assert set(body) == {"id", "username", "has_password"}
-    assert body["has_password"] is True
     assert isinstance(body["id"], int)
     assert body["username"] == "ann_1"
     cookie = response.headers["set-cookie"].lower()

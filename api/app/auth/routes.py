@@ -73,14 +73,12 @@ def user_id(user: User) -> int:
 
 
 def _check_password(user: User, password: str | None) -> None:
-    """Passwordless users skip the check; everyone else must send the right password."""
     if user.password_hash is not None and not verify_password(password or "", user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
 def _me(user: User) -> Me:
-    has_password = user.password_hash is not None
-    return Me(id=user_id(user), username=user.username, has_password=has_password)
+    return Me(id=user_id(user), username=user.username, has_password=user.password_hash is not None)
 
 
 def sign_in(db: Session, user: User, response: Response) -> Me:

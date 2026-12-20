@@ -50,7 +50,7 @@ export const me = (): Promise<Me> => request('GET', '/auth/me')
 export const googleEnabled = (): Promise<{ enabled: boolean }> =>
   request('GET', '/auth/google/enabled')
 
-export const changePassword = (current: string | undefined, next: string): Promise<void> =>
+export const changePassword = (current: string, next: string): Promise<void> =>
   request('POST', '/auth/password', { current, new: next })
 
 type Confirm = { password: string } | { username: string }

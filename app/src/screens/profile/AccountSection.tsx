@@ -41,7 +41,7 @@ export function AccountSection({ hasPassword, onPasswordSet, onDeleted }: Props)
   }
 
   const change = async () => {
-    await changePassword(hasPassword ? current : undefined, next)
+    await changePassword(current, next)
     setCurrent('')
     setNext('')
     setNotice({ role: 'status', text: hasPassword ? 'Password changed.' : 'Password set.' })

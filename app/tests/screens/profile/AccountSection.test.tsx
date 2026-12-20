@@ -84,7 +84,7 @@ describe('AccountSection', () => {
     type('New password', 'new-secret')
     fireEvent.click(screen.getByRole('button', { name: 'Set password' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Password set.')
-    expect(mockChange).toHaveBeenCalledWith(undefined, 'new-secret')
+    expect(mockChange).toHaveBeenCalledWith('', 'new-secret')
     expect(onPasswordSet).toHaveBeenCalledOnce()
   })
 
