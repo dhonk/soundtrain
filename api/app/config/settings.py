@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SOUNDTRAIN_", frozen=True)
 
     database_url: str = "sqlite:///./soundtrain.db"
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    public_url: str = "http://localhost:5173"
 
 
 @lru_cache
