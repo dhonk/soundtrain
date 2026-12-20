@@ -12,6 +12,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY app ./app
+COPY migrations ./migrations
 
 RUN useradd --system --no-create-home soundtrain \
     && mkdir /data && chown soundtrain:soundtrain /data
