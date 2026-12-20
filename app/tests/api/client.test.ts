@@ -37,6 +37,7 @@ describe('api client', () => {
     [() => api.login('ann', 'password1'), '/auth/login', 'POST', creds, 200, user],
     [() => api.logout(), '/auth/logout', 'POST', undefined, 204, undefined],
     [() => api.me(), '/auth/me', 'GET', undefined, 200, user],
+    [() => api.googleEnabled(), '/auth/google/enabled', 'GET', undefined, 200, { enabled: true }],
     [
       () => api.changePassword('password1', 'password2'),
       '/auth/password',

@@ -1,5 +1,5 @@
-import { useState, type SubmitEvent } from 'react'
-import { ApiError, login, register } from '@/api/client.ts'
+import { useEffect, useState, type SubmitEvent } from 'react'
+import { ApiError, googleEnabled, login, register } from '@/api/client.ts'
 import type { User } from '@/api/types.ts'
 import { Button } from '@/ui/Button.tsx'
 import { Card } from '@/ui/Card.tsx'
@@ -18,6 +18,16 @@ export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [google, setGoogle] = useState(false)
+
+  useEffect(() => {
+    googleEnabled().then(
+      ({ enabled }) => {
+        setGoogle(enabled)
+      },
+      () => undefined,
+    )
+  }, [])
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,6 +75,11 @@ export function Auth({ onSignedIn }: { onSignedIn: (user: User) => void }) {
             {isLogin ? 'Sign in' : 'Register'}
           </Button>
         </form>
+        {google && (
+          <a className="button button--ghost" href="/api/auth/google">
+            Continue with Google
+          </a>
+        )}
         <Button
           variant="ghost"
           onClick={() => {

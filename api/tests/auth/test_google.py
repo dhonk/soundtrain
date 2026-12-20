@@ -52,6 +52,20 @@ def test_start_unconfigured_is_404(client: TestClient) -> None:
     assert client.get("/api/auth/google", follow_redirects=False).status_code == 404
 
 
+def test_enabled_reflects_config(client: TestClient) -> None:
+    assert client.get("/api/auth/google/enabled").json() == {"enabled": False}
+    cast(FastAPI, client.app).dependency_overrides[get_settings] = lambda: SETTINGS
+    assert client.get("/api/auth/google/enabled").json() == {"enabled": True}
+
+
+def test_callback_without_code_redirects_home(configured: TestClient) -> None:
+    params = {"error": "access_denied"}
+    response = configured.get("/api/auth/google/callback", params=params, follow_redirects=False)
+
+    assert response.status_code == 302
+    assert response.headers["location"] == "/"
+
+
 def test_callback_bad_state_is_400(configured: TestClient) -> None:
     configured.get("/api/auth/google", follow_redirects=False)
     params = {"code": "c", "state": "wrong"}

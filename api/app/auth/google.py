@@ -72,6 +72,11 @@ def _user_for(db: Session, claims: dict[str, Any]) -> User:
     return user
 
 
+@router.get("/enabled")
+def enabled(settings: Config) -> dict[str, bool]:
+    return {"enabled": bool(settings.google_client_id)}
+
+
 @router.get("")
 def start(settings: Config) -> RedirectResponse:
     if not settings.google_client_id:
@@ -93,12 +98,14 @@ def start(settings: Config) -> RedirectResponse:
 
 @router.get("/callback")
 def callback(
-    code: str,
     settings: Config,
     db: DbSession,
+    code: str | None = None,
     state: str | None = None,
     expected: Annotated[str | None, Cookie(alias=STATE)] = None,
 ) -> RedirectResponse:
+    if not code:
+        return RedirectResponse("/", status.HTTP_302_FOUND)
     if not state or not expected or not secrets.compare_digest(state, expected):
         raise _bad_request()
     user = _user_for(db, fetch_claims(code, settings))
