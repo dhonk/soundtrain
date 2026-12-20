@@ -72,7 +72,7 @@ def _check_password(user: User, password: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
-def _sign_in(db: Session, user: User, response: Response) -> UserOut:
+def sign_in(db: Session, user: User, response: Response) -> UserOut:
     user_out = UserOut.model_validate(user, from_attributes=True)
     token = secrets.token_urlsafe(32)
     db.add(AuthSession(token=token, user_id=user_out.id))
@@ -89,7 +89,7 @@ def register(body: Register, db: DbSession, response: Response) -> UserOut:
         db.commit()
     except IntegrityError:
         raise HTTPException(status.HTTP_409_CONFLICT, "Username taken") from None
-    return _sign_in(db, user, response)
+    return sign_in(db, user, response)
 
 
 @router.post("/login")
@@ -97,7 +97,7 @@ def login(body: Login, db: DbSession, response: Response) -> UserOut:
     user = db.exec(select(User).where(User.username == body.username)).first()
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
-    return _sign_in(db, user, response)
+    return sign_in(db, user, response)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

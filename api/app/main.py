@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.auth.google import router as google_router
 from app.auth.routes import router as auth_router
 from app.config.settings import Settings, get_settings
 from app.db.engine import make_engine
@@ -25,6 +26,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="soundtrain-api", lifespan=lifespan)
     app.state.engine = engine
     app.include_router(auth_router, prefix="/api")
+    app.include_router(google_router, prefix="/api")
     app.include_router(questions_router, prefix="/api")
     app.include_router(scores_router, prefix="/api")
     app.include_router(leaderboard_router, prefix="/api")
