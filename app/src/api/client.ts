@@ -3,6 +3,7 @@ import type {
   Category,
   Friends,
   LeaderboardEntry,
+  Me,
   Question,
   Round,
   RoundInput,
@@ -36,15 +37,15 @@ async function request<T>(
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
-export const register = (username: string, password: string): Promise<User> =>
+export const register = (username: string, password: string): Promise<Me> =>
   request('POST', '/auth/register', { username, password })
 
-export const login = (username: string, password: string): Promise<User> =>
+export const login = (username: string, password: string): Promise<Me> =>
   request('POST', '/auth/login', { username, password })
 
 export const logout = (): Promise<void> => request('POST', '/auth/logout')
 
-export const me = (): Promise<User> => request('GET', '/auth/me')
+export const me = (): Promise<Me> => request('GET', '/auth/me')
 
 export const googleEnabled = (): Promise<{ enabled: boolean }> =>
   request('GET', '/auth/google/enabled')
@@ -52,8 +53,10 @@ export const googleEnabled = (): Promise<{ enabled: boolean }> =>
 export const changePassword = (current: string, next: string): Promise<void> =>
   request('POST', '/auth/password', { current, new: next })
 
-export const deleteAccount = (password: string): Promise<void> =>
-  request('DELETE', '/auth/me', { password })
+type Confirm = { password: string } | { username: string }
+
+export const deleteAccount = (confirm: Confirm): Promise<void> =>
+  request('DELETE', '/auth/me', confirm)
 
 export const createQuestion = (category: Category): Promise<Question> =>
   request('POST', '/questions', { category })

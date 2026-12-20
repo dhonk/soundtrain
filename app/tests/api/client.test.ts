@@ -47,7 +47,7 @@ describe('api client', () => {
       undefined,
     ],
     [
-      () => api.deleteAccount('password1'),
+      () => api.deleteAccount({ password: 'password1' }),
       '/auth/me',
       'DELETE',
       { password: 'password1' },

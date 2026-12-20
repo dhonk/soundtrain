@@ -12,10 +12,16 @@ const ERRORS: Partial<Record<number, string>> = {
 
 type Notice = { role: 'status' | 'alert'; text: string } | null
 
-export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
+interface Props {
+  hasPassword: boolean
+  onPasswordSet: () => void
+  onDeleted: () => void
+}
+
+export function AccountSection({ hasPassword, onPasswordSet, onDeleted }: Props) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
-  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
@@ -27,7 +33,8 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
     try {
       await action()
     } catch (err) {
-      const known = err instanceof ApiError ? ERRORS[err.status] : undefined
+      const errors = hasPassword ? ERRORS : { ...ERRORS, 403: 'Wrong username.' }
+      const known = err instanceof ApiError ? errors[err.status] : undefined
       setNotice({ role: 'alert', text: known ?? 'Something went wrong. Try again.' })
     }
     setBusy(false)
@@ -37,11 +44,12 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
     await changePassword(current, next)
     setCurrent('')
     setNext('')
-    setNotice({ role: 'status', text: 'Password changed.' })
+    setNotice({ role: 'status', text: hasPassword ? 'Password changed.' : 'Password set.' })
+    onPasswordSet()
   }
 
   const remove = async () => {
-    await deleteAccount(password)
+    await deleteAccount(hasPassword ? { password: confirm } : { username: confirm })
     onDeleted()
   }
 
@@ -49,16 +57,18 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
     <Card className="profile__section account">
       <h3>Account</h3>
       <form className="account__form" onSubmit={(event) => void run(event, change)}>
-        <Field
-          label="Current password"
-          type="password"
-          value={current}
-          onChange={(event) => {
-            setCurrent(event.target.value)
-          }}
-          autoComplete="current-password"
-          required
-        />
+        {hasPassword && (
+          <Field
+            label="Current password"
+            type="password"
+            value={current}
+            onChange={(event) => {
+              setCurrent(event.target.value)
+            }}
+            autoComplete="current-password"
+            required
+          />
+        )}
         <Field
           label="New password"
           type="password"
@@ -70,19 +80,19 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
           required
         />
         <Button type="submit" disabled={busy}>
-          Change password
+          {hasPassword ? 'Change password' : 'Set password'}
         </Button>
       </form>
       {confirming ? (
         <form className="account__form" onSubmit={(event) => void run(event, remove)}>
           <Field
-            label="Confirm password"
-            type="password"
-            value={password}
+            label={hasPassword ? 'Confirm password' : 'Type your username to confirm'}
+            type={hasPassword ? 'password' : 'text'}
+            value={confirm}
             onChange={(event) => {
-              setPassword(event.target.value)
+              setConfirm(event.target.value)
             }}
-            autoComplete="current-password"
+            autoComplete={hasPassword ? 'current-password' : 'off'}
             required
           />
           <div className="account__actions">
@@ -93,7 +103,7 @@ export function AccountSection({ onDeleted }: { onDeleted: () => void }) {
               variant="ghost"
               onClick={() => {
                 setConfirming(false)
-                setPassword('')
+                setConfirm('')
               }}
             >
               Cancel

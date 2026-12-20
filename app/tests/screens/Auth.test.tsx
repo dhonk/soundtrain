@@ -10,7 +10,7 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   register: vi.fn(),
 }))
 
-const user = { id: 1, username: 'ann' }
+const user = { id: 1, username: 'ann', has_password: true }
 
 function fillAndSubmit(button: string) {
   fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'ann' } })

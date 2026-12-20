@@ -14,7 +14,7 @@ vi.mock('@/api/client.ts', async (importOriginal) => ({
   deleteAccount: vi.fn().mockResolvedValue(undefined),
 }))
 
-const user = { id: 1, username: 'ada' }
+const user = { id: 1, username: 'ada', has_password: true }
 
 describe('App', () => {
   it('shows Auth when signed out', async () => {
@@ -72,6 +72,6 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'pw' } })
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
-    expect(deleteAccount).toHaveBeenCalledWith('pw')
+    expect(deleteAccount).toHaveBeenCalledWith({ password: 'pw' })
   })
 })

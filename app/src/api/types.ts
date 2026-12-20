@@ -5,6 +5,10 @@ export interface User {
   username: string
 }
 
+export interface Me extends User {
+  has_password: boolean
+}
+
 export interface Question {
   id: number
   category: Category
