@@ -72,6 +72,20 @@ describe('Game', () => {
     expect(await screen.findByText('50%')).toBeInTheDocument()
   })
 
+  it("shows the current question's level", async () => {
+    vi.mocked(createQuestion).mockResolvedValueOnce({ ...question, level: 3 })
+    vi.mocked(createQuestion).mockResolvedValueOnce({ ...question, level: 4 })
+    vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
+    render(<Game category="chord" onBack={vi.fn()} />)
+    const level = () => screen.getByText('Level').nextElementSibling
+    fireEvent.click(await screen.findByRole('button', { name: 'Major' }))
+    expect(level()).toHaveTextContent('3')
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    await screen.findByText('2/10')
+    expect(await screen.findByRole('button', { name: 'Major' })).toBeInTheDocument()
+    expect(level()).toHaveTextContent('4')
+  })
+
   it('ends the round after ten answers and starts a new one on Play again', async () => {
     vi.mocked(answer).mockResolvedValue({ correct: true, solution: 'maj', score })
     vi.mocked(answer).mockResolvedValueOnce({ correct: false, solution: 'maj', score })

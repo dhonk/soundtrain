@@ -129,6 +129,7 @@ export function Game({ category, onBack }: { category: Category; onBack: () => v
                   ['Best', score.best_streak],
                 ] as const)
               : []),
+            ['Level', 'question' in state ? state.question.level : '—'],
             ['Accuracy', accuracy(tally)],
             ['Round', `${String(questionNo)}/${String(ROUND)}`],
           ]}
