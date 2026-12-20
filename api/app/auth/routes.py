@@ -60,7 +60,7 @@ def user_id(user: User) -> int:
 
 
 def _check_password(user: User, password: str) -> None:
-    if user.password_hash is None or not verify_password(password, user.password_hash):
+    if not verify_password(password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password")
 
 
@@ -87,8 +87,7 @@ def register(body: Register, db: DbSession, response: Response) -> UserOut:
 @router.post("/login")
 def login(body: Login, db: DbSession, response: Response) -> UserOut:
     user = db.exec(select(User).where(User.username == body.username)).first()
-    hashed = user.password_hash if user else None
-    if user is None or hashed is None or not verify_password(body.password, hashed):
+    if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return _sign_in(db, user, response)
 

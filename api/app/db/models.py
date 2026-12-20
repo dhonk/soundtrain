@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlmodel import JSON, Column, Field, SQLModel, UniqueConstraint
+from sqlmodel import JSON, Column, Field, SQLModel
 
 
 class User(SQLModel, table=True):
@@ -10,11 +10,9 @@ class User(SQLModel, table=True):
 
 
 class OAuthAccount(SQLModel, table=True):
-    __table_args__ = (UniqueConstraint("provider", "subject"),)
-    id: int | None = Field(default=None, primary_key=True)
+    provider: str = Field(primary_key=True)
+    subject: str = Field(primary_key=True)
     user_id: int = Field(foreign_key="user.id")
-    provider: str
-    subject: str
 
 
 class AuthSession(SQLModel, table=True):
