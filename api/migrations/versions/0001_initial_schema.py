@@ -20,10 +20,7 @@ def upgrade() -> None:
         "authsession",
         sa.Column("token", sa.String(), nullable=False),
         sa.Column("user_id", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_id"],
-            ["user.id"],
-        ),
+        sa.ForeignKeyConstraint(["user_id"], ["user.id"]),
         sa.PrimaryKeyConstraint("token"),
     )
     op.create_table(
@@ -37,15 +34,10 @@ def upgrade() -> None:
         sa.Column("answer_length", sa.Integer(), nullable=False),
         sa.Column("solution", sa.JSON(), nullable=True),
         sa.Column("correct", sa.Boolean(), nullable=True),
-        sa.ForeignKeyConstraint(
-            ["user_id"],
-            ["user.id"],
-        ),
+        sa.ForeignKeyConstraint(["user_id"], ["user.id"]),
         sa.PrimaryKeyConstraint("id"),
     )
-    with op.batch_alter_table("question", schema=None) as batch_op:
-        batch_op.create_index(batch_op.f("ix_question_user_id"), ["user_id"], unique=False)
-
+    op.create_index("ix_question_user_id", "question", ["user_id"])
     op.create_table(
         "round",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -54,24 +46,14 @@ def upgrade() -> None:
         sa.Column("correct", sa.Integer(), nullable=False),
         sa.Column("total", sa.Integer(), nullable=False),
         sa.Column("finished_at", sa.DateTime(timezone=True), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_id"],
-            ["user.id"],
-        ),
+        sa.ForeignKeyConstraint(["user_id"], ["user.id"]),
         sa.PrimaryKeyConstraint("id"),
     )
-    with op.batch_alter_table("round", schema=None) as batch_op:
-        batch_op.create_index(batch_op.f("ix_round_user_id"), ["user_id"], unique=False)
+    op.create_index("ix_round_user_id", "round", ["user_id"])
 
 
 def downgrade() -> None:
-    with op.batch_alter_table("round", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_round_user_id"))
-
     op.drop_table("round")
-    with op.batch_alter_table("question", schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f("ix_question_user_id"))
-
     op.drop_table("question")
     op.drop_table("authsession")
     op.drop_table("user")
