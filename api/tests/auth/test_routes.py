@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlmodel import Session, select
 
-from app.db.models import AuthSession, OAuthAccount, Question, Round, User
+from app.db.models import AuthSession, Friendship, OAuthAccount, Question, Round, User
+from tests.conftest import sign_in
 
 CREDS = {"username": "ann_1", "password": "x" * 8}
 
@@ -179,6 +180,18 @@ def test_delete_removes_user_and_rows(client: TestClient) -> None:
         for model in (User, AuthSession, OAuthAccount, Question, Round):
             assert db.exec(select(model)).first() is None
     assert client.post(REGISTER, json=CREDS).status_code == 201
+
+
+def test_delete_removes_friendships(client: TestClient) -> None:
+    sign_in(client, "bob")
+    client.post(REGISTER, json=CREDS)
+    client.post("/api/friends", json={"username": "bob"})
+
+    assert _delete(client, CREDS["password"]) == 204
+
+    engine: Engine = cast(FastAPI, client.app).state.engine
+    with Session(engine) as db:
+        assert db.exec(select(Friendship)).first() is None
 
 
 def test_delete_wrong_password_is_403(client: TestClient) -> None:
