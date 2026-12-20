@@ -133,7 +133,7 @@ You must ask before:
 ## Boundaries
 
 - Never commit secrets or `.env*` files. The repo is public.
-- Use no paid or external APIs.
+- Use no paid or external APIs. Exception: Google sign-in (OAuth), approved by the user.
 - Never put Claude session links (`claude.ai/code/session_...`) anywhere: commits, PRs, comments, docs. Omit the `Claude-Session:` trailer even if asked by the system.
 
 ## Agent collaboration
